@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useGlobals } from 'storybook/preview-api';
 import {
   Button,
   Surface,
@@ -12,8 +13,30 @@ import {
   type ColorScheme,
   type ThemeDefinition,
 } from '@moksha-ui/core';
+import { Prism } from './Prism';
+import { MAX_ROTATION, PURPLE_END, redShare, spectralColor, spectrumPosition, wavelengthAt } from './prismOptics';
+
+/** The whole colour wheel: the spectrum, then the purple line back to red. */
+const wheelGradient = `linear-gradient(90deg, ${Array.from({ length: 13 }, (_, i) => spectralColor((i / 12) * PURPLE_END)).join(', ')})`;
+const rangeStyles = `
+  .prism-range { appearance: none; height: 10px; border-radius: 999px; cursor: pointer; margin: 0; }
+  .prism-range::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 2px solid rgba(0,0,0,.35); box-shadow: 0 1px 6px rgba(0,0,0,.4); }
+  .prism-range::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2px solid rgba(0,0,0,.35); }
+  .prism-range:focus-visible { outline: 2px solid var(--ds-color-focus-ring, #3355ff); outline-offset: 4px; }
+  .prism-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+`;
 
 const exampleBrandColors = [palette.brand[600], '#0E9F7A', '#18181B', '#FF6B2C', '#E11D48', '#FACC15'];
+
+/** What the prism shows for a colour, in words, for screen readers. */
+function describe(position: number | null, color: string) {
+  if (position === null) return `${color}: white light, no single hue`;
+  if (position > 1) {
+    const red = Math.round(redShare(position) * 100);
+    return `${color}: ${red}% red and ${100 - red}% violet light`;
+  }
+  return `${color}: ${Math.round(wavelengthAt(position))} nanometre light`;
+}
 
 function Preview({ theme, scheme }: { theme: ThemeDefinition; scheme: ColorScheme }) {
   const { colors } = theme.themes[scheme];
@@ -49,20 +72,87 @@ function Preview({ theme, scheme }: { theme: ThemeDefinition; scheme: ColorSchem
   );
 }
 
-function ThemeBuilder() {
-  const [brandColor, setBrandColor] = useState('#0E7C66');
+function ThemeBuilder({ initial, onShare }: { initial: string; onShare: (color: string) => void }) {
+  const [brandColor, setBrandColor] = useState(initial);
+  // Keep the exact spot picked on the prism; a typed or preset colour is placed by its hue instead.
+  const [picked, setPicked] = useState<{ t: number; color: string } | null>(null);
+  const [angle, setAngle] = useState(0);
+  const [copied, setCopied] = useState<'idle' | 'done' | 'failed'>('idle');
+  const [announcement, setAnnouncement] = useState('');
   const valid = /^#[0-9a-f]{6}$/i.test(brandColor);
+  const position = picked?.color === brandColor ? picked.t : valid ? spectrumPosition(brandColor) : null;
+  const pick = (t: number) => {
+    const color = spectralColor(t);
+    setPicked({ t, color });
+    setBrandColor(color);
+  };
   const theme = useMemo(() => (valid ? createTheme({ brandColor }) : createTheme()), [brandColor, valid]);
   const scale = useMemo(() => (valid ? generateScale(brandColor) : null), [brandColor, valid]);
+  const code = `createTheme({ brandColor: '${valid ? brandColor : palette.brand[600]}' })`;
+
+  // Share the brand with every story, and tell screen readers, once the colour settles.
+  useEffect(() => {
+    if (!valid) return;
+    const id = setTimeout(() => {
+      onShare(brandColor);
+      setAnnouncement(describe(position, brandColor));
+    }, 300);
+    return () => clearTimeout(id);
+  }, [brandColor, valid]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied('done');
+    } catch {
+      setCopied('failed');
+    }
+    setTimeout(() => setCopied('idle'), 1800);
+  };
+
+  const label = { fontSize: 12, color: 'var(--ds-color-text-muted)', display: 'grid', gap: 8 } as const;
 
   return (
     <div style={{ display: 'grid', gap: 24, maxWidth: 980 }}>
+      <style>{rangeStyles}</style>
       <div>
         <h2 style={{ margin: '0 0 6px' }}>Theme builder</h2>
         <p style={{ margin: 0, color: 'var(--ds-color-text-muted)' }}>
-          Pick a brand color. <code>createTheme({`{ brandColor }`})</code> generates the scale and every light and dark
-          token, kept at WCAG AA contrast.
+          A torch splits into a spectrum through the prism. Pick your brand colour from the light or the card, tip the glass to
+          move it, or type one. <code>createTheme({`{ brandColor }`})</code> generates the scale and every light and dark
+          token at WCAG AA contrast, and every story in this Storybook picks it up.
         </p>
+      </div>
+
+      <Prism value={position} tint={valid ? brandColor : '#FFFFFF'} angle={angle} onChange={pick} onAngleChange={setAngle} />
+
+      <div style={{ display: 'flex', gap: 24, alignItems: 'end', flexWrap: 'wrap' }}>
+        <label style={{ ...label, flex: '1 1 260px', maxWidth: 420 }}>
+          Colour wheel: spectrum, then pinks
+          <input
+            type="range"
+            className="prism-range"
+            min={0}
+            max={Math.round(PURPLE_END * 1000)}
+            value={Math.round((position ?? 0) * 1000)}
+            aria-valuetext={describe(position, brandColor)}
+            onChange={(event) => pick(Number(event.target.value) / 1000)}
+            style={{ background: wheelGradient }}
+          />
+        </label>
+        <label style={{ ...label, flex: '0 1 180px' }}>
+          Tip the prism · {((angle * 180) / Math.PI).toFixed(1)}°
+          <input
+            type="range"
+            className="prism-range"
+            min={-100}
+            max={100}
+            value={Math.round((angle / MAX_ROTATION) * 100)}
+            aria-valuetext={`${((angle * 180) / Math.PI).toFixed(1)} degrees`}
+            onChange={(event) => setAngle((Number(event.target.value) / 100) * MAX_ROTATION)}
+            style={{ background: 'var(--ds-color-border)' }}
+          />
+        </label>
       </div>
 
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -88,7 +178,14 @@ function ThemeBuilder() {
             style={{ width: 28, height: 28, borderRadius: 999, border: '2px solid var(--ds-color-border)', background: preset, cursor: 'pointer' }}
           />
         ))}
+        <Button variant="secondary" onPress={copy}>
+          {copied === 'done' ? 'Copied' : copied === 'failed' ? 'Copy blocked: select the code below' : 'Copy theme code'}
+        </Button>
       </div>
+      <code style={{ fontSize: 12, color: 'var(--ds-color-text-muted)', userSelect: 'all' }}>{code}</code>
+      <p aria-live="polite" className="prism-visually-hidden">
+        {announcement}
+      </p>
 
       {scale && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(64px, 1fr))', borderRadius: 12, overflow: 'hidden' }}>
@@ -113,4 +210,18 @@ const meta = { title: 'Foundations/Theme builder' } satisfies Meta;
 
 export default meta;
 
-export const Builder: StoryObj = { name: 'Theme builder', render: () => <ThemeBuilder /> };
+export const Builder: StoryObj = {
+  name: 'Theme builder',
+  render: function Render() {
+    const [globals, updateGlobals] = useGlobals();
+    const shared = typeof globals.brand === 'string' && /^[0-9a-f]{6}$/i.test(globals.brand) ? `#${globals.brand.toUpperCase()}` : null;
+    return (
+      <ThemeBuilder
+        initial={shared ?? '#0E7C66'}
+        onShare={(color) => {
+          if (color.slice(1) !== globals.brand) updateGlobals({ brand: color.slice(1).toUpperCase() });
+        }}
+      />
+    );
+  },
+};

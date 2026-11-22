@@ -80,7 +80,9 @@ import { ThemeProvider, foundations } from '@moksha-ui/core';
 
 Give one brand color and `createTheme` builds the rest: a 10-step scale generated in OKLCH (so the steps look even), plus the primary tokens for light and dark. Each step is picked to pass WCAG AA, and your exact color is used wherever it is readable.
 
-![Theme builder: an emerald brand color generates a 10-step scale and light and dark previews with their contrast ratios](docs/images/theme-builder.png)
+In Storybook you pick that color from real light: a torch beam splits through a 3D glass prism onto a card. Each wavelength bends by Snell's law and the faint reflections follow the Fresnel equations; pinks and magentas show up as red plus violet light, since no single wavelength makes them. The color you pick re-themes every story. The prism lives in the docs app only, so `@moksha-ui/core` stays free of three.js.
+
+![Theme builder: a torch beam splits through a 3D glass prism onto a card; the picked emerald generates a 10-step scale and light and dark previews with their contrast ratios](docs/images/theme-builder.png)
 
 ```tsx
 import { ThemeProvider, createTheme } from '@moksha-ui/core';
