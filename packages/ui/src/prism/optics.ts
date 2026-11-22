@@ -24,7 +24,7 @@ export const TABLE_Y = -HEIGHT / 3;
 export const CARD_X = 1.9;
 export const CARD_HEIGHT = 1.45;
 
-const BASE_CORNERS: Vec[] = [
+const BASE_CORNERS: [Vec, Vec, Vec] = [
   [0, (2 * HEIGHT) / 3],
   [-SIDE / 2, TABLE_Y],
   [SIDE / 2, TABLE_Y],
@@ -102,8 +102,8 @@ function hitEdge(p: Vec, d: Vec, corners: Vec[], skip = -1) {
   let best: { point: Vec; normal: Vec; edge: number; s: number } | null = null;
   for (let edge = 0; edge < 3; edge += 1) {
     if (edge === skip) continue;
-    const a = corners[edge];
-    const b = corners[(edge + 1) % 3];
+    const a = corners[edge]!;
+    const b = corners[(edge + 1) % 3]!;
     const e: Vec = [b[0] - a[0], b[1] - a[1]];
     const denominator = cross(d, e);
     if (Math.abs(denominator) < 1e-12) continue;
@@ -192,7 +192,7 @@ export function nearestRay(q: Vec, rays: (Ray | null)[]) {
 
 export function insideTriangle(q: Vec, corners: Vec[]) {
   return corners.every((a, i) => {
-    const b = corners[(i + 1) % 3];
+    const b = corners[(i + 1) % 3]!;
     return cross([b[0] - a[0], b[1] - a[1]], [q[0] - a[0], q[1] - a[1]]) >= 0;
   });
 }
@@ -202,8 +202,8 @@ const SPECTRAL_HUES: [number, number][] = [
   [700, 29], [650, 33], [610, 45], [590, 62], [575, 95], [560, 118], [540, 135], [520, 145],
   [500, 175], [490, 200], [475, 235], [460, 258], [440, 272], [420, 288], [400, 300],
 ];
-const RED_HUE = SPECTRAL_HUES[0][1];
-const VIOLET_HUE = SPECTRAL_HUES[SPECTRAL_HUES.length - 1][1];
+const RED_HUE = SPECTRAL_HUES[0]![1];
+const VIOLET_HUE = SPECTRAL_HUES[SPECTRAL_HUES.length - 1]![1];
 
 /**
  * Positions past 1 are the purple line: pinks and magentas, which no single wavelength makes. They
@@ -216,8 +216,8 @@ export const redShare = (t: number) => Math.min(1, Math.max(0, (t - 1) / (PURPLE
 
 export function hueAt(nm: number) {
   for (let i = 1; i < SPECTRAL_HUES.length; i += 1) {
-    const [l1, h1] = SPECTRAL_HUES[i - 1];
-    const [l2, h2] = SPECTRAL_HUES[i];
+    const [l1, h1] = SPECTRAL_HUES[i - 1]!;
+    const [l2, h2] = SPECTRAL_HUES[i]!;
     if (nm >= l2) return h1 + ((l1 - nm) / (l1 - l2)) * (h2 - h1);
   }
   return VIOLET_HUE;
@@ -236,8 +236,8 @@ export function spectrumPosition(hex: string): number | null {
   const h = (angle + 360) % 360; // hexToOklch gives -180..180
   if (h >= RED_HUE && h <= VIOLET_HUE) {
     for (let i = 1; i < SPECTRAL_HUES.length; i += 1) {
-      const [l1, h1] = SPECTRAL_HUES[i - 1];
-      const [l2, h2] = SPECTRAL_HUES[i];
+      const [l1, h1] = SPECTRAL_HUES[i - 1]!;
+      const [l2, h2] = SPECTRAL_HUES[i]!;
       if (h >= h1 && h <= h2) return (700 - (l1 + ((h - h1) / (h2 - h1)) * (l2 - l1))) / 300;
     }
   }

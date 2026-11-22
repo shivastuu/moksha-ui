@@ -33,6 +33,26 @@ export function App() {
 }
 ```
 
+## Prism color picker (web)
+
+Pick a brand color from real light: a torch beam splits through a 3D glass prism, each wavelength bending by Snell's law. It has a color wheel and tilt slider for keyboards, and it renders on the server without WebGL. Install `three` to use it; apps that don't import it never load three.js.
+
+```tsx
+// npm i three
+import { useState } from 'react';
+import { ThemeProvider, createTheme } from '@moksha-ui/core';
+import { PrismColorPicker } from '@moksha-ui/core/prism';
+
+export function BrandPicker() {
+  const [brand, setBrand] = useState('#0E9F7A');
+  return (
+    <ThemeProvider theme={createTheme({ brandColor: brand })}>
+      <PrismColorPicker value={brand} onChange={setBrand} />
+    </ThemeProvider>
+  );
+}
+```
+
 ## React Native
 
 Load the Inter weights with `expo-font`, then pass their names. `blurView` is optional and powers glass surfaces.

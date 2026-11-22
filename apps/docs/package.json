@@ -4,19 +4,16 @@
   "type": "module",
   "scripts": {
     "storybook": "storybook dev -p 6007",
-    "build-storybook": "storybook build",
-    "test": "node --experimental-strip-types --no-warnings --test src/*.test.ts"
+    "build-storybook": "storybook build"
   },
   "dependencies": {
     "@moksha-ui/core": "*",
-    "@moksha-ui/tokens": "*",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "three": "^0.187.0"
   },
   "devDependencies": {
     "@storybook/react-vite": "^10.6.7",
-    "@types/three": "^0.187.0",
     "storybook": "^10.6.7",
     "vite": "^8.3.8"
   }

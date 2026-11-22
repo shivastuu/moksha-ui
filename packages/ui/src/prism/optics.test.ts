@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { hexToOklch } from '@moksha-ui/tokens';
 import {
@@ -19,7 +19,7 @@ import {
   trace,
   wavelengthAt,
   type Ray,
-} from './prismOptics.ts';
+} from './optics';
 
 const angle = (ray: Ray) => Math.atan2(ray.out[1], ray.out[0]);
 const turns = [-MAX_ROTATION, -MAX_ROTATION / 2, 0, MAX_ROTATION / 2, MAX_ROTATION];
@@ -59,7 +59,7 @@ test('Fresnel: 4% at normal incidence on n = 1.5, and faint ghosts like real gla
   assert.ok(g.glint.strength > 0.02 && g.glint.strength < 0.15, `glint ${g.glint.strength}`);
   assert.ok(g.base && g.base.strength > 0.01 && g.base.strength < 0.15, 'internal reflection reaches the base');
   const base = prismVertices(0);
-  assert.ok(Math.abs(g.base.point[1] - base[BASE_EDGE][1]) < 1e-9, 'and leaves through it, onto the table');
+  assert.ok(Math.abs(g.base.point[1] - base[BASE_EDGE]![1]) < 1e-9, 'and leaves through it, onto the table');
 });
 
 test('picking a point on a ray finds that ray', () => {

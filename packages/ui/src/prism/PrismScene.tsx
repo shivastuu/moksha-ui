@@ -1,5 +1,7 @@
+'use client';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import * as THREE from 'three';
+import { alpha, palette } from '@moksha-ui/tokens';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -29,7 +31,7 @@ import {
   wavelengthAt,
   type Ray,
   type Vec,
-} from './prismOptics';
+} from './optics';
 
 const SAMPLES = 97;
 const DEPTH = 1.8;
@@ -40,7 +42,8 @@ const CARD_YAW = 0.6;
 const cardAcross = new THREE.Vector3(Math.sin(CARD_YAW), 0, Math.cos(CARD_YAW));
 const cardFacing = new THREE.Vector3(-Math.cos(CARD_YAW), 0, Math.sin(CARD_YAW));
 const onCardFace = (y: number, lift: number) => new THREE.Vector3(CARD_X, y, 0).addScaledVector(cardFacing, lift);
-const STAGE = '#05060a';
+const STAGE = palette.slate[950];
+const white = palette.slate[0];
 
 const lightVertex = /* glsl */ `
   varying vec2 vUv;
@@ -75,7 +78,7 @@ const tableShader = {
     color: { value: null },
     tDiffuse: { value: null },
     textureMatrix: { value: null },
-    uBase: { value: new THREE.Color('#06070b') },
+    uBase: { value: new THREE.Color(palette.slate[950]) },
   },
   vertexShader: /* glsl */ `
     uniform mat4 textureMatrix;
@@ -152,7 +155,7 @@ function strip(points: THREE.Vector3[], side: THREE.Vector3, colors: THREE.Color
     positions.push(p.x - side.x, p.y - side.y, p.z - side.z, p.x + side.x, p.y + side.y, p.z + side.z);
     const u = points.length > 1 ? i / (points.length - 1) : 0;
     uvs.push(u, 0, u, 1);
-    const { r, g, b } = colors[i];
+    const { r, g, b } = colors[i]!;
     vertexColors.push(r, g, b, r, g, b);
     if (i > 0) index.push(2 * i - 2, 2 * i, 2 * i - 1, 2 * i - 1, 2 * i, 2 * i + 1);
   });
@@ -181,7 +184,7 @@ function fan(rays: Ray[], colors: THREE.Color[], part: 'inside' | 'outside') {
     const end = part === 'inside' ? ray.exit : landing(ray);
     positions.push(start[0], start[1], 0, end[0], end[1], 0);
     uvs.push(0, t, 1, t);
-    const { r, g, b } = colors[i];
+    const { r, g, b } = colors[i]!;
     vertexColors.push(r, g, b, r, g, b);
     if (i > 0) index.push(2 * i - 2, 2 * i, 2 * i - 1, 2 * i - 1, 2 * i, 2 * i + 1);
   });
@@ -204,7 +207,7 @@ const smooth = (edge0: number, edge1: number, x: number) => {
   return k * k * (3 - 2 * k);
 };
 
-interface PrismProps {
+export interface PrismProps {
   /** Where the brand colour sits: 0–1 the spectrum (red to violet), 1–1.25 the purple line, null white light. */
   value: number | null;
   /** The brand colour itself, for the readout and the glass tint. */
@@ -220,7 +223,7 @@ interface PrismProps {
  * card. Rays follow Snell's law per wavelength and the faint ghosts follow the Fresnel equations
  * (prismOptics.ts). Drag across the light or the card to pick; drag the glass to tip it.
  */
-export function Prism({ value, tint, angle, onChange, onAngleChange }: PrismProps) {
+export function PrismScene({ value, tint, angle, onChange, onAngleChange }: PrismProps) {
   const container = useRef<HTMLDivElement>(null);
   const live = useRef({ value, tint, angle, onChange, onAngleChange, rebuild: () => {}, retarget: () => {} });
   const [failed, setFailed] = useState(false);
@@ -249,7 +252,7 @@ export function Prism({ value, tint, angle, onChange, onAngleChange }: PrismProp
     const scene = new THREE.Scene();
     const backgroundTexture = canvasTexture(512, 256, (ctx) => {
       const glow = ctx.createRadialGradient(256, 40, 10, 256, 128, 330);
-      glow.addColorStop(0, '#141826');
+      glow.addColorStop(0, palette.slate[900]);
       glow.addColorStop(1, STAGE);
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, 512, 256);
@@ -312,7 +315,7 @@ export function Prism({ value, tint, angle, onChange, onAngleChange }: PrismProp
     const corners = prismVertices(0);
     const edgePoints: number[] = [];
     corners.forEach(([x, y], i) => {
-      const [nx, ny] = corners[(i + 1) % 3];
+      const [nx, ny] = corners[(i + 1) % 3]!;
       for (const z of [-DEPTH / 2 - BEVEL, DEPTH / 2 + BEVEL]) edgePoints.push(x, y, z, nx, ny, z);
       edgePoints.push(x, y, -DEPTH / 2 - BEVEL, x, y, DEPTH / 2 + BEVEL);
     });
@@ -326,14 +329,14 @@ export function Prism({ value, tint, angle, onChange, onAngleChange }: PrismProp
 
     // The torch on the table, tilted up along the beam, and the card that catches the spectrum.
     const beam = new THREE.Vector3(BEAM_DIRECTION[0], BEAM_DIRECTION[1], 0);
-    const torchMetal = new THREE.MeshPhysicalMaterial({ color: '#16181e', metalness: 0.85, roughness: 0.3, clearcoat: 0.5 });
+    const torchMetal = new THREE.MeshPhysicalMaterial({ color: palette.slate[900], metalness: 0.85, roughness: 0.3, clearcoat: 0.5 });
     const torch = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.085, 0.75, 40), torchMetal);
     torch.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), beam);
     torch.position.set(BEAM_SOURCE[0], BEAM_SOURCE[1], 0).addScaledVector(beam, -0.385);
     rig.add(torch);
     const bezel = new THREE.Mesh(
       new THREE.TorusGeometry(0.095, 0.014, 12, 48),
-      new THREE.MeshPhysicalMaterial({ color: '#5b616d', metalness: 1, roughness: 0.25 })
+      new THREE.MeshPhysicalMaterial({ color: palette.slate[500], metalness: 1, roughness: 0.25 })
     );
     bezel.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), beam);
     bezel.position.set(BEAM_SOURCE[0], BEAM_SOURCE[1], 0);
@@ -352,7 +355,7 @@ export function Prism({ value, tint, angle, onChange, onAngleChange }: PrismProp
     rig.add(lens);
     const card = new THREE.Mesh(
       new THREE.BoxGeometry(0.035, CARD_HEIGHT, 1.7),
-      new THREE.MeshStandardMaterial({ color: '#262a33', roughness: 0.85, metalness: 0 })
+      new THREE.MeshStandardMaterial({ color: palette.slate[800], roughness: 0.85, metalness: 0 })
     );
     card.position.copy(onCardFace(TABLE_Y + CARD_HEIGHT / 2, -0.0175));
     card.rotation.y = CARD_YAW;
@@ -378,9 +381,9 @@ export function Prism({ value, tint, angle, onChange, onAngleChange }: PrismProp
 
     const glowTexture = canvasTexture(128, 128, (ctx) => {
       const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-      g.addColorStop(0, 'rgba(255,255,255,1)');
-      g.addColorStop(0.2, 'rgba(255,255,255,0.25)');
-      g.addColorStop(1, 'rgba(255,255,255,0)');
+      g.addColorStop(0, alpha(white, 1));
+      g.addColorStop(0.2, alpha(white, 0.25));
+      g.addColorStop(1, alpha(white, 0));
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 128, 128);
     });
@@ -408,7 +411,7 @@ export function Prism({ value, tint, angle, onChange, onAngleChange }: PrismProp
       mesh.geometry = next;
     };
     const setIntensity = (mesh: THREE.Mesh, intensity: number) => {
-      (mesh.material as THREE.ShaderMaterial).uniforms.uIntensity.value = intensity;
+      (mesh.material as THREE.ShaderMaterial).uniforms['uIntensity']!.value = intensity;
     };
 
     // What's drawn eases toward the target, so a preset or a typed colour glides along the spectrum.
@@ -429,11 +432,12 @@ export function Prism({ value, tint, angle, onChange, onAngleChange }: PrismProp
               { t: 0, weight: 0 },
             ];
       lines.forEach((line, i) => {
-        const { inside, outside, spot } = picks[i];
+        const { inside, outside, spot } = picks[i]!;
+        const exitGlow = exitGlows[i]!;
         const ray = trace(line.t, live.current.angle);
         const weight = line.weight * shown.pick;
         const visible = ray !== null && weight > 0.002;
-        for (const object of [inside, outside, spot, exitGlows[i]]) object.visible = visible;
+        for (const object of [inside, outside, spot, exitGlow]) object.visible = visible;
         if (!ray || !visible) return;
         const color = new THREE.Color(spectralColor(line.t)).multiplyScalar(weight);
         const end = landing(ray);
@@ -447,8 +451,8 @@ export function Prism({ value, tint, angle, onChange, onAngleChange }: PrismProp
             [color, color]
           )
         );
-        exitGlows[i].position.set(ray.exit[0], ray.exit[1], 0);
-        exitGlows[i].material.color = color;
+        exitGlow.position.set(ray.exit[0], ray.exit[1], 0);
+        exitGlow.material.color = color;
       });
       setIntensity(incoming, 1.4 + 0.9 * shown.white);
       setIntensity(fanOutside, 0.45 + 0.3 * shown.white);
@@ -470,8 +474,9 @@ export function Prism({ value, tint, angle, onChange, onAngleChange }: PrismProp
       }
       replace(fanInside, fan(rays, colors, 'inside'));
       replace(fanOutside, fan(rays, colors, 'outside'));
-      replace(incoming, ribbon(BEAM_SOURCE, rays[0].entry, 0.06, new THREE.Color(1, 1, 1)));
-      entryGlow.position.set(rays[0].entry[0], rays[0].entry[1], 0);
+      const { entry } = rays[0]!;
+      replace(incoming, ribbon(BEAM_SOURCE, entry, 0.06, new THREE.Color(1, 1, 1)));
+      entryGlow.position.set(entry[0], entry[1], 0);
       replace(
         band,
         strip(
@@ -491,7 +496,7 @@ export function Prism({ value, tint, angle, onChange, onAngleChange }: PrismProp
         strip(
           under.map((s) => new THREE.Vector3(s.base!.point[0], TABLE_Y + 0.004, 0)),
           new THREE.Vector3(0, 0, 0.45),
-          under.map((s) => colors[s.i].clone().multiplyScalar(s.base!.strength * 12 * ends(s.i)))
+          under.map((s) => colors[s.i]!.clone().multiplyScalar(s.base!.strength * 12 * ends(s.i)))
         )
       );
       drawPicks();
@@ -543,7 +548,7 @@ export function Prism({ value, tint, angle, onChange, onAngleChange }: PrismProp
       if (!clamp && (!onFace || p.y > Math.max(...landings) + 0.12 || p.y < Math.min(...landings) - 0.12)) return null;
       let best = 0;
       landings.forEach((y, i) => {
-        if (Math.abs(y - p.y) < Math.abs(landings[best] - p.y)) best = i;
+        if (Math.abs(y - p.y) < Math.abs(landings[best]! - p.y)) best = i;
       });
       return best / (SAMPLES - 1);
     };
@@ -631,16 +636,18 @@ export function Prism({ value, tint, angle, onChange, onAngleChange }: PrismProp
 
     let onScreen = true;
     const visibility = new IntersectionObserver(([entry]) => {
-      onScreen = entry.isIntersecting;
+      onScreen = entry?.isIntersecting ?? true;
     });
     visibility.observe(host);
 
-    const timer = new THREE.Timer();
+    const started = performance.now();
+    let last = started;
     let frame = 0;
-    const loop = (time?: number) => {
+    const loop = () => {
       frame = requestAnimationFrame(loop);
-      timer.update(time);
-      const dt = Math.min(timer.getDelta(), 0.05);
+      const now = performance.now();
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
       if (!onScreen) return;
       if (!reducedMotion) {
         const target = live.current.value;
@@ -655,7 +662,7 @@ export function Prism({ value, tint, angle, onChange, onAngleChange }: PrismProp
           drawPicks();
         }
         parallax.x += (parallax.target - parallax.x) * 0.06;
-        rig.rotation.y = TURN + Math.sin(timer.getElapsed() * 0.3) * 0.035 + parallax.x;
+        rig.rotation.y = TURN + Math.sin(((now - started) / 1000) * 0.3) * 0.035 + parallax.x;
         dirty = true;
       }
       if (!dirty) return;
@@ -689,7 +696,7 @@ export function Prism({ value, tint, angle, onChange, onAngleChange }: PrismProp
   const label: CSSProperties = {
     position: 'absolute',
     font: '500 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace',
-    color: 'rgba(255,255,255,0.72)',
+    color: alpha(white, 0.72),
     pointerEvents: 'none',
   };
   let readout: string;
@@ -713,7 +720,7 @@ export function Prism({ value, tint, angle, onChange, onAngleChange }: PrismProp
         borderRadius: 20,
         overflow: 'hidden',
         background: STAGE,
-        border: '1px solid rgba(255,255,255,0.08)',
+        border: `1px solid ${alpha(white, 0.08)}`,
       }}
     >
       {failed && (
@@ -727,7 +734,7 @@ export function Prism({ value, tint, angle, onChange, onAngleChange }: PrismProp
           {tint} · {readout}
         </span>
       </div>
-      <div style={{ ...label, bottom: 12, left: 16, right: 16, color: 'rgba(255,255,255,0.45)' }}>
+      <div style={{ ...label, bottom: 12, left: 16, right: 16, color: alpha(white, 0.45) }}>
         Drag across the light or the card to pick · drag the glass to tip it
       </div>
     </div>
