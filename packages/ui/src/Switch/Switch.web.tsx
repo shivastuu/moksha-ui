@@ -28,7 +28,7 @@ export function Switch({ checked, defaultChecked = false, onCheckedChange, label
     </button>
   );
   if (!label) {
-    return control;
+    return withStyles('Switch', switchCss, control);
   }
   return withStyles('Switch', switchCss,
     <label className="ds-control-row" htmlFor={id} data-disabled={disabled || undefined}>

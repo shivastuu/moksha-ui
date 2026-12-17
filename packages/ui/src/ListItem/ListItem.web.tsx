@@ -37,7 +37,7 @@ export function ListItem({ title, description, leading, trailing, onPress, disab
   );
 
   if (!onPress) {
-    return (
+    return withStyles('ListItem', listCss,
       <div className="ds-list-item" data-testid={testID}>
         {body}
       </div>
