@@ -191,3 +191,6 @@ export {
   type ThemeOptions,
 } from '@moksha-ui/tokens';
 export { formatMoney, isValidAmount, toMinorUnits, type MoneyOptions } from './inputs/money';
+export { MokshaProvider } from './locales/MokshaProvider.web';
+export { useRegion, type Region, type MokshaProviderProps } from './locales/context';
+export type { Messages } from './locales/en';

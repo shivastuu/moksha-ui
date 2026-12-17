@@ -115,3 +115,27 @@ export function readAmount(text: string, decimals: number, locale: string, symbo
 export function parseAmount(text: string, decimals = 2, locale = 'en-IN', symbol = '₹') {
   return readAmount(text, decimals, locale, symbol) ?? '';
 }
+
+/** Expand the exponent in a numeric limit before comparing base-ten strings. */
+export function decimalLimit(limit: string | number) {
+  const [mantissa, exponent] = String(limit).split('e');
+  if (typeof limit === 'number' && exponent && Number.isFinite(limit) && limit >= 0) {
+    const [first, rest = ''] = mantissa!.split('.');
+    const digits = first! + rest;
+    const point = first!.length + Number(exponent);
+    if (point <= 0) return '0.' + '0'.repeat(-point) + digits;
+    if (point >= digits.length) return digits.padEnd(point, '0');
+    return digits.slice(0, point) + '.' + digits.slice(point);
+  }
+  if (!/^\d+(\.\d+)?$/.test(String(limit))) throw new RangeError('Expected a non-negative decimal limit');
+  return String(limit);
+}
+
+export function compareAmounts(value: string, bound: string) {
+  const [a, af = ''] = value.replace(/^0+(?=\d)/, '').split('.');
+  const [b, bf = ''] = bound.replace(/^0+(?=\d)/, '').split('.');
+  if (a!.length !== b!.length) return a!.length - b!.length;
+  const left = a + af.padEnd(bf.length, '0');
+  const right = b + bf.padEnd(af.length, '0');
+  return left === right ? 0 : left > right ? 1 : -1;
+}

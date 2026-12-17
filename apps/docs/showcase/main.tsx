@@ -93,7 +93,7 @@ function App() {
     <div className="page">
       <header>
         <div className="wordmark"><svg aria-hidden="true" viewBox="0 0 32 32"><path fill="currentColor" d="M1 28V4h6l9 12 9-12h6v24h-7V15l-8 11-8-11v13Z" /></svg>Moksha UI</div>
-        <nav><a href={docs}>Components</a><a href={repo}>GitHub</a>
+        <nav><a href={docs}>Storybook</a><a href="?studio=Button">Studio</a><a href={repo}>GitHub</a>
           <button className="mode" aria-label="Dark mode" aria-pressed={dark} onClick={() => setDark(!dark)}>{dark ? '☀' : '☾'}</button>
         </nav>
       </header>
@@ -103,7 +103,7 @@ function App() {
             <div className="eyebrow"><i /> REACT + REACT NATIVE</div>
             <h1>Financial UI<br /><em>for every screen.</em></h1>
             <p>Build financial products for web, iOS and Android with shared themes and components that render natively on each platform.</p>
-            <div className="links"><a className="cta" href="#start">Get started ↓</a><a href={docs}>Explore components →</a></div>
+            <div className="links"><a className="cta" href="#start">Get started ↓</a><a href="?studio=Button">Explore components →</a></div>
             <div className="preferences">
               <label>Region and currency
                 <select value={choice} onChange={event => setChoice(Number(event.target.value))}>
@@ -133,4 +133,8 @@ function App() {
     </div>
   </ThemeProvider>;
 }
-createRoot(document.getElementById('root')!).render(<App />);
+const root = createRoot(document.getElementById('root')!);
+const params = new URLSearchParams(location.search);
+if (params.has('studio')) {
+  import('./Studio').then(({ Studio }) => root.render(<Studio initial={params.get('studio')!} />));
+} else root.render(<App />);

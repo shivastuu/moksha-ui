@@ -1,5 +1,5 @@
 {
   "extends": "../../../tsconfig.base.json",
-  "compilerOptions": { "lib": ["DOM", "ES2022"], "types": ["vite/client"] },
+  "compilerOptions": { "allowJs": true, "resolveJsonModule": true, "lib": ["DOM", "ES2022"], "types": ["vite/client"] },
   "include": ["*.tsx"]
 }

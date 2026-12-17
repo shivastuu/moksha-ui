@@ -14,6 +14,10 @@ The same component API and design tokens, with native rendering on each platform
 
 </div>
 
+[Regional settings and developer tools](docs/global.md) · [Architecture and roadmap](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+
+The repository build includes a 71-entry component studio, theme exports, a project CLI, seven starter flows and a local MCP server. New paths and tools require the next manual release or a local package build.
+
 <p align="center"><img src="docs/images/balance-card.png" width="520" alt="A glass balance card on a dark stage lit in the brand color: available balance ₹ 37,080.00 with small currency and decimals, a green '₹12,500 today' chip, and round Add money, Send and Scan & pay buttons" /></p>
 
 ![Moksha UI components in light and dark mode: a glass balance card, phone, amount and OTP fields, and pill buttons](docs/images/hero.png)
@@ -865,14 +869,14 @@ npm run native       # Expo dev server; open it in Expo Go
 - [x] Dialog (becomes a bottom sheet on phones), BottomSheet, Snackbar, Banner, PromoBanner
 - [x] Spring motion tokens and the 3D BankCard
 - [x] RollingAmount (balance with rolling digits)
-- [ ] Blocks: slide to pay, payment success, phone + OTP login, transactions feed
+- [x] Starter flows for payments, dashboards, checkout, appointments, chat, tasks and login with MFA
 - [x] Responsive showcase with a transfer simulation, theme controls and component gallery
-- [ ] One-command install and registry
-- [ ] Hosted Storybook and automated npm releases
+- [x] Local CLI and generated registry
+- [x] Static docs and Storybook artifacts with a manual publishing workflow
 
-### 50 components
+### Component families
 
-All 50 are done. Every one ships for web and React Native, uses only theme tokens, and is tested on both platforms.
+The component catalog is generated from the public entry points at build time.
 
 - **Primitives:** [x] Text · [x] Stack · [x] Divider · [x] Spinner · [x] Skeleton · [x] Badge · [x] Tag · [x] Chip · [x] Avatar · [x] AvatarGroup · [x] ProgressBar · [x] ProgressRing · [x] Link
 - **Selection and input:** [x] Switch · [x] Checkbox · [x] RadioGroup · [x] SegmentedControl · [x] Slider · [x] NumberStepper · [x] Select · [x] DatePicker · [x] TextArea · [x] PinPad · [x] SlideToConfirm · [x] FileUpload · [x] CopyField

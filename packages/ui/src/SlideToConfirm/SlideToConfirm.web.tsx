@@ -1,5 +1,6 @@
 'use client';
 
+import { useRegion } from '../locales/context';
 import { withStyles } from '../theme/withStyles.web';
 import { slideCss } from './SlideToConfirm.css';
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
@@ -12,7 +13,11 @@ import { clampOffset, slide, type SlideState, type SlideToConfirmProps } from '.
  * Slide the knob to the end to confirm, like "Slide to pay". It fires only when released past 90%, so a slip
  * doesn't pay. Keyboard (Enter or Space) and screen readers confirm directly
  */
-export function SlideToConfirm({ label, onConfirm, pendingLabel = 'Processing', doneLabel = 'Done', disabled, testID }: SlideToConfirmProps) {
+export function SlideToConfirm({ label, onConfirm, pendingLabel, doneLabel, disabled, testID }: SlideToConfirmProps) {
+  const region = useRegion();
+  pendingLabel ??= region.messages.processing;
+  doneLabel ??= region.messages.done;
+  const sign = region.direction === 'rtl' ? -1 : 1;
   const [state, setState] = useState<SlideState>('idle');
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -49,7 +54,7 @@ export function SlideToConfirm({ label, onConfirm, pendingLabel = 'Processing', 
   const drag = (event: PointerEvent<HTMLSpanElement>) => {
     const pointer = active.current;
     if (pointer && pointer.id === event.pointerId) {
-      setOffset(clampOffset(event.clientX - pointer.start, travel()));
+      setOffset(clampOffset(sign * (event.clientX - pointer.start), travel()));
     }
   };
   const cancel = (event: PointerEvent<HTMLSpanElement>) => {
@@ -63,7 +68,7 @@ export function SlideToConfirm({ label, onConfirm, pendingLabel = 'Processing', 
     if (!pointer || pointer.id !== event.pointerId) return;
     cancel(event);
     const length = travel();
-    if (length > 0 && event.clientX - pointer.start >= length * slide.threshold) void confirm();
+    if (length > 0 && sign * (event.clientX - pointer.start) >= length * slide.threshold) void confirm();
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -79,6 +84,7 @@ export function SlideToConfirm({ label, onConfirm, pendingLabel = 'Processing', 
   const length = travel();
   return withStyles('SlideToConfirm', slideCss,
     <div
+      dir={region.direction}
       ref={track}
       className="ds-slide"
       role="button"
@@ -104,8 +110,8 @@ export function SlideToConfirm({ label, onConfirm, pendingLabel = 'Processing', 
           <Spinner size="sm" tone="current" label={pendingLabel} />
         ) : (
           <span className="ds-slide__chevrons">
-            <ChevronIcon />
-            <ChevronIcon />
+            <ChevronIcon direction={sign < 0 ? 'left' : 'right'} />
+            <ChevronIcon direction={sign < 0 ? 'left' : 'right'} />
           </span>
         )}
       </span>

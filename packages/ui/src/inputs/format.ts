@@ -33,11 +33,12 @@ export function parsePhone(text: string, countryCode = '+91', length?: number) {
   const international = input.startsWith('00') ? '+' + input.slice(2) : input;
   if (international.startsWith('+') && !international.startsWith(countryCode)) return '';
   let national = international.startsWith('+') ? international.slice(countryCode.length) : international;
+  if (countryCode === '+44' && national.length > 1) national = national.replace(/^0/, '');
   if (countryCode === '+91' && !international.startsWith('+')) {
     if (/^91\d{10}$/.test(national)) national = national.slice(2);
     if (/^0\d{10}$/.test(national)) national = national.slice(1);
   }
-  const limit = Math.min(16 - countryCode.length, length ?? (countryCode === '+91' ? 10 : 15));
+  const limit = Math.min(16 - countryCode.length, length ?? (countryCode === '+91' || countryCode === '+44' ? 10 : 15));
   return national.length <= limit ? national : '';
 }
 

@@ -1,3 +1,4 @@
+import { useRegion } from '../locales/context';
 import { useEffect, useRef } from 'react';
 import { Animated, Text, View, type TextStyle } from 'react-native';
 import { useReducedMotion } from '../motion/useReducedMotion.native';
@@ -53,6 +54,8 @@ function Reel({ reelDigits, row, place, height, roll, textStyle }: ReelProps) {
 
 /** An amount whose digits roll into place like a mechanical counter, and roll away into dots to hide the balance */
 export function RollingAmount(props: RollingAmountProps) {
+  const region = useRegion();
+  props = { ...props, locale: props.locale ?? region.locale, currencyCode: props.currencyCode ?? region.currency, hiddenLabel: props.hiddenLabel ?? region.messages.hidden };
   const { hidden, size = 'lg', rollOnMount = true, testID } = props;
   const theme = useTheme();
   const { colors, typography } = theme;

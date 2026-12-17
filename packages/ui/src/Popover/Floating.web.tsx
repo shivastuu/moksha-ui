@@ -1,5 +1,6 @@
 'use client';
 
+import { useRegion } from '../locales/context';
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { placeFloating, type FloatingAlign, type FloatingSide } from '../utils/floating';
 import type { Anchor } from './Popover.shared';
@@ -35,6 +36,7 @@ interface FloatingProps {
  * and kept on screen as the page scrolls. Escape and a press outside close it
  */
 export function Floating({ anchor, open, onClose, side = 'bottom', align = 'start', role, label, className, takeFocus = true, decorative, onKeyDown, testID, children }: FloatingProps) {
+  const rtl = useRegion().direction === 'rtl';
   const panel = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<ReturnType<typeof placeFloating>>();
   const close = useRef(onClose);
@@ -50,7 +52,7 @@ export function Floating({ anchor, open, onClose, side = 'bottom', align = 'star
     const update = () => {
       const box = (anchor.current as HTMLElement | null)?.getBoundingClientRect();
       if (box) {
-        setPlace(placeFloating(box, { width: element.offsetWidth, height: element.offsetHeight }, { width: window.innerWidth, height: window.innerHeight }, side, align));
+        setPlace(placeFloating(box, { width: element.offsetWidth, height: element.offsetHeight }, { width: window.innerWidth, height: window.innerHeight }, side, rtl && align !== 'center' ? align === 'start' ? 'end' : 'start' : align));
       }
     };
     update();
@@ -63,7 +65,7 @@ export function Floating({ anchor, open, onClose, side = 'bottom', align = 'star
       window.removeEventListener('resize', update);
       window.removeEventListener('scroll', update, true);
     };
-  }, [open, anchor, side, align, takeFocus]);
+  }, [open, anchor, side, align, takeFocus, rtl]);
 
   // Our own light dismiss: a press on the trigger itself is left to the trigger, so it toggles instead of reopening
   useEffect(() => {

@@ -1,5 +1,6 @@
 'use client';
 
+import { useRegion } from '../locales/context';
 import { useState, type ComponentType } from 'react';
 import type { TextFieldProps } from '../TextField/TextField.shared';
 import {
@@ -44,9 +45,12 @@ export interface PhoneFieldProps extends Preset<'format' | 'parse' | 'inputMode'
 
 export function createPhoneField(TextField: ComponentType<TextFieldProps>) {
   return function PhoneField({
-    countryCode = '+91', groups, nationalLength, invalidInputMessage = 'Check the number and country code',
+    countryCode, groups, nationalLength, invalidInputMessage,
     onInvalidInputChange, ...props
   }: PhoneFieldProps) {
+    const region = useRegion();
+    countryCode ??= region.countryCode ?? '+91';
+    invalidInputMessage ??= region.messages.checkPhone;
     const { draft, parseEdit } = useDraft(text => parsePhone(text, countryCode, nationalLength) || null, onInvalidInputChange);
     return (
       <TextField
@@ -70,9 +74,13 @@ export interface AmountFieldProps extends Preset<'format' | 'parse' | 'inputMode
 
 export function createAmountField(TextField: ComponentType<TextFieldProps>) {
   return function AmountField({
-    currency, currencyCode, locale = 'en-IN', decimals, invalidInputMessage = 'Enter a valid amount',
+    currency, currencyCode, locale, decimals, invalidInputMessage,
     onInvalidInputChange, maxLength, ...props
   }: AmountFieldProps) {
+    const region = useRegion();
+    locale ??= region.locale ?? 'en-IN';
+    currencyCode ??= region.currency;
+    invalidInputMessage ??= region.messages.amount;
     const settings = moneySettings({ locale, currencyCode, decimals });
     const prefix = currency ?? settings.symbol;
     const { ascii, ungroup } = numberProfile(locale);

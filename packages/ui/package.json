@@ -385,10 +385,56 @@
       "react-native": "./lib/module/Snackbar/Snackbar.native.js",
       "default": "./lib/module/Snackbar/Snackbar.web.js"
     },
+    "./MokshaProvider": {
+      "types": "./lib/typescript/src/locales/MokshaProvider.web.d.ts",
+      "react-native": "./lib/module/locales/MokshaProvider.native.js",
+      "default": "./lib/module/locales/MokshaProvider.web.js"
+    },
     "./theme": {
       "types": "./lib/typescript/src/theme/index.d.ts",
       "react-native": "./lib/module/theme/index.native.js",
       "default": "./lib/module/theme/index.js"
+    },
+    "./forms": {
+      "types": "./lib/typescript/src/forms.web.d.ts",
+      "react-native": "./lib/module/forms.native.js",
+      "default": "./lib/module/forms.web.js"
+    },
+    "./charts": {
+      "types": "./lib/typescript/src/charts.web.d.ts",
+      "react-native": "./lib/module/charts.native.js",
+      "default": "./lib/module/charts.web.js"
+    },
+    "./hooks": {
+      "types": "./lib/typescript/src/hooks.web.d.ts",
+      "react-native": "./lib/module/hooks.native.js",
+      "default": "./lib/module/hooks.web.js"
+    },
+    "./blocks": {
+      "types": "./lib/typescript/src/blocks.web.d.ts",
+      "react-native": "./lib/module/blocks.native.js",
+      "default": "./lib/module/blocks.web.js"
+    },
+    "./icons": {
+      "types": "./lib/typescript/src/icons.web.d.ts",
+      "react-native": "./lib/module/icons.native.js",
+      "default": "./lib/module/icons.web.js"
+    },
+    "./locales/ar": {
+      "types": "./lib/typescript/src/locales/ar.d.ts",
+      "default": "./lib/module/locales/ar.js"
+    },
+    "./locales/de": {
+      "types": "./lib/typescript/src/locales/de.d.ts",
+      "default": "./lib/module/locales/de.js"
+    },
+    "./locales/en": {
+      "types": "./lib/typescript/src/locales/en.d.ts",
+      "default": "./lib/module/locales/en.js"
+    },
+    "./international": {
+      "types": "./lib/typescript/src/inputs/international.d.ts",
+      "default": "./lib/module/inputs/international.js"
     },
     "./prism": {
       "types": "./lib/typescript/src/prism/index.d.ts",
@@ -399,16 +445,20 @@
   "files": [
     "lib",
     "src",
-    "!**/*.test.*"
+    "!**/*.test.*",
+    "bin",
+    "recipes"
   ],
   "scripts": {
-    "build": "bob build && node scripts/esm-metadata.mjs",
+    "build": "bob build && node scripts/esm-metadata.mjs && node scripts/registry.mjs",
     "test": "vitest run && jest",
     "typecheck": "tsc --noEmit",
     "test:ci": "vitest run --maxWorkers=4 && jest --runInBand"
   },
   "dependencies": {
-    "@moksha-ui/tokens": "^0.1.0"
+    "@moksha-ui/tokens": "^0.1.0",
+    "ibantools": "^4.5.4",
+    "libphonenumber-js": "^1.13.19"
   },
   "peerDependencies": {
     "react": ">=19",
@@ -464,5 +514,9 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "bin": {
+    "moksha-ui": "bin/cli.mjs",
+    "moksha-mcp": "bin/mcp.mjs"
   }
 }

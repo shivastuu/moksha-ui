@@ -1,10 +1,13 @@
+'use client';
+
+import { useRegion } from '../locales/context';
 import { withStyles } from '../theme/withStyles.web';
 import { receiptCss } from './Receipt.css';
 import { DetailRow } from '../DetailRow/DetailRow.web';
 import { RollingAmount } from '../RollingAmount/RollingAmount.web';
 import { Spinner } from '../Spinner/Spinner.web';
 import { SuccessCheck } from '../SuccessCheck/SuccessCheck.web';
-import { receipt, receiptStatusWords, type ReceiptProps } from './Receipt.shared';
+import { receipt, type ReceiptProps } from './Receipt.shared';
 
 const Cross = () => (
   <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
@@ -14,7 +17,8 @@ const Cross = () => (
 
 /** A payment receipt like a torn ticket: the status, the amount rolling in, a tear line, then the details */
 export function Receipt({ status, amount, locale, currencyCode, decimals, statusLabel, title, subtitle, details, actions, testID }: ReceiptProps) {
-  const words = statusLabel ?? receiptStatusWords[status];
+  const region = useRegion();
+  const words = statusLabel ?? region.messages[status];
   return withStyles('Receipt', receiptCss,
     <section className="ds-receipt" aria-label={words} data-testid={testID}>
       <div className="ds-receipt__card">

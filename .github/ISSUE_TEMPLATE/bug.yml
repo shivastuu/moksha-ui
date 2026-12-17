@@ -1,0 +1,23 @@
+name: Bug report
+description: Report a rendering, accessibility or integration problem
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Versions and platform
+      placeholder: Moksha version, React, browser or device, framework, OS
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Minimal reproduction
+      description: Include imports, theme, locale, direction and steps. Use invented data. Remove all keys and personal information.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results
+    validations:
+      required: true

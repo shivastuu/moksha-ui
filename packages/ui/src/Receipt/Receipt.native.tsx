@@ -1,3 +1,4 @@
+import { useRegion } from '../locales/context';
 import { Animated, Text, View } from 'react-native';
 import { DetailRow } from '../DetailRow/DetailRow.native';
 import { breathOpacity, useBreathe } from '../motion/nativeMotion.native';
@@ -8,7 +9,7 @@ import { surfaceColors } from '../Surface/Surface.shared';
 import { useTheme } from '../theme/context';
 import { fontFor, textStyleFor } from '../theme/textStyle';
 import { softTones, solidTones } from '../utils/tones';
-import { receipt, receiptStatusWords, type ReceiptProps } from './Receipt.shared';
+import { receipt, type ReceiptProps } from './Receipt.shared';
 
 function Cross({ color }: { color: string }) {
   const bar = { position: 'absolute', width: 22, height: 3, borderRadius: 1.5, backgroundColor: color } as const;
@@ -22,11 +23,12 @@ function Cross({ color }: { color: string }) {
 
 /** A payment receipt like a torn ticket: the status, the amount rolling in, a tear line, then the details */
 export function Receipt({ status, amount, locale, currencyCode, decimals, statusLabel, title, subtitle, details, actions, testID }: ReceiptProps) {
+  const region = useRegion();
   const theme = useTheme();
   const { colors, motion, space, radius, shadows } = theme;
   const breath = useBreathe(status === 'pending');
   const edge = surfaceColors(colors).edge;
-  const words = statusLabel ?? receiptStatusWords[status];
+  const words = statusLabel ?? region.messages[status];
   const pending = softTones(colors).warning;
   const failed = solidTones(colors).danger;
   const notch = (side: 'left' | 'right') => (

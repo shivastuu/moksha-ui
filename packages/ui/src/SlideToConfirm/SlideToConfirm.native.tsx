@@ -1,3 +1,4 @@
+import { useRegion } from '../locales/context';
 import { useRef, useState } from 'react';
 import { Animated, PanResponder, View } from 'react-native';
 import { buttonDepth } from '../Button/Button.shared';
@@ -11,7 +12,11 @@ import { controlColors } from '../utils/controls';
 import { clampOffset, slide, type SlideState, type SlideToConfirmProps } from './SlideToConfirm.shared';
 
 /** Slide the knob to the end to confirm. It fires only when released past 90%; screen readers confirm with a double tap */
-export function SlideToConfirm({ label, onConfirm, pendingLabel = 'Processing', doneLabel = 'Done', disabled, testID }: SlideToConfirmProps) {
+export function SlideToConfirm({ label, onConfirm, pendingLabel, doneLabel, disabled, testID }: SlideToConfirmProps) {
+  const region = useRegion();
+  pendingLabel ??= region.messages.processing;
+  doneLabel ??= region.messages.done;
+  const sign = region.direction === 'rtl' ? -1 : 1;
   const theme = useTheme();
   const { colors, motion, radius, shadows, opacity } = theme;
   const depth = buttonDepth(colors);
@@ -44,15 +49,15 @@ export function SlideToConfirm({ label, onConfirm, pendingLabel = 'Processing', 
   };
 
   // The responder is created once, so it reads this render's values through a ref
-  const latest = useRef({ ready, travel, confirm, springTo, position: 0 });
-  Object.assign(latest.current, { ready, travel, confirm, springTo });
+  const latest = useRef({ sign, ready, travel, confirm, springTo, position: 0 });
+  Object.assign(latest.current, { sign, ready, travel, confirm, springTo });
   const responder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => latest.current.ready && latest.current.travel > 0,
       onMoveShouldSetPanResponder: () => latest.current.ready && latest.current.travel > 0,
       onPanResponderTerminationRequest: () => false,
       onPanResponderMove: (_, gesture) => {
-        latest.current.position = clampOffset(gesture.dx, latest.current.travel);
+        latest.current.position = clampOffset(latest.current.sign * gesture.dx, latest.current.travel);
         offset.setValue(latest.current.position);
       },
       onPanResponderRelease: () => {
@@ -113,7 +118,7 @@ export function SlideToConfirm({ label, onConfirm, pendingLabel = 'Processing', 
         style={{
           position: 'absolute',
           top: slide.inset,
-          left: slide.inset,
+          start: slide.inset,
           width: slide.knob,
           height: slide.knob,
           alignItems: 'center',
@@ -121,7 +126,7 @@ export function SlideToConfirm({ label, onConfirm, pendingLabel = 'Processing', 
           borderRadius: slide.knob / 2,
           backgroundColor: controlColors(colors).thumb,
           boxShadow: shadows.md,
-          transform: [{ translateX: offset }],
+          transform: [{ translateX: sign < 0 ? Animated.multiply(offset, -1) : offset }],
         }}
       >
         {state === 'done' ? (
@@ -130,9 +135,9 @@ export function SlideToConfirm({ label, onConfirm, pendingLabel = 'Processing', 
           <Spinner size="sm" />
         ) : (
           <View style={{ flexDirection: 'row' }}>
-            <ChevronIcon color={colors.primary} />
+            <ChevronIcon direction={sign < 0 ? 'left' : 'right'} color={colors.primary} />
             <View style={{ marginLeft: -9, opacity: 0.45 }}>
-              <ChevronIcon color={colors.primary} />
+              <ChevronIcon direction={sign < 0 ? 'left' : 'right'} color={colors.primary} />
             </View>
           </View>
         )}

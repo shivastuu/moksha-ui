@@ -1,3 +1,4 @@
+import { useRegion } from '../locales/context';
 import { useState } from 'react';
 import { Animated, Pressable, Text } from 'react-native';
 import { BottomSheet } from '../Dialog/Dialog.native';
@@ -9,10 +10,14 @@ import { useTheme } from '../theme/context';
 import { fontFor } from '../theme/textStyle';
 import { useControllableState } from '../utils/useControllableState';
 import { Calendar } from './Calendar.native';
-import { dayText, localToday, parseDay, shortDay, spokenDay, startDay, type DatePickerProps } from './DatePicker.shared';
+import { dayText, localToday, parseDay, calendarLabels, startDay, type DatePickerProps } from './DatePicker.shared';
 
 /** A date field that opens a month calendar in a bottom sheet */
-export function DatePicker({ label, value, defaultValue = '', onValueChange, min, max, placeholder = 'Choose a date', helperText, error, disabled, required, weekStartsOn = 0, today, testID }: DatePickerProps) {
+export function DatePicker({ label, value, defaultValue = '', onValueChange, min, max, placeholder, locale, timeZone, helperText, error, disabled, required, weekStartsOn = 0, today, testID }: DatePickerProps) {
+  const region = useRegion();
+  locale ??= region.locale;
+  placeholder ??= region.messages.placeholder;
+  const labels = calendarLabels(locale);
   const theme = useTheme();
   const { colors, components } = theme;
   const { field } = components;
@@ -21,7 +26,7 @@ export function DatePicker({ label, value, defaultValue = '', onValueChange, min
   const [shaking, shakeDone] = useShakeOnError(error);
   const shakeX = useShake(shaking, shakeDone);
   const selected = parseDay(text);
-  const now = parseDay(today) ?? localToday();
+  const now = parseDay(today) ?? localToday(timeZone ?? region.timeZone);
   const [low, high] = [parseDay(min), parseDay(max)];
   const accent = error ? colors.danger : colors.primary;
 
@@ -31,7 +36,7 @@ export function DatePicker({ label, value, defaultValue = '', onValueChange, min
         <Pressable
           testID={testID}
           accessibilityRole="button"
-          accessibilityLabel={`${label}, ${selected ? spokenDay(selected) : placeholder}`}
+          accessibilityLabel={`${label}, ${selected ? labels.spoken(selected) : placeholder}`}
           accessibilityHint={error ?? helperText}
           accessibilityState={{ disabled: !!disabled, expanded: open }}
           disabled={disabled}
@@ -49,12 +54,13 @@ export function DatePicker({ label, value, defaultValue = '', onValueChange, min
           }}
         >
           <Text style={{ flex: 1, fontSize: field.sizes.md.fontSize, color: selected ? colors.text : colors.textMuted, fontVariant: ['tabular-nums'], ...fontFor(theme, 'regular') }}>
-            {selected ? shortDay(selected) : placeholder}
+            {selected ? labels.short(selected) : placeholder}
           </Text>
         </Pressable>
       </Animated.View>
       <BottomSheet open={open} onClose={() => setOpen(false)} title={label}>
         <Calendar
+          locale={locale}
           selected={selected}
           start={startDay(selected, now, low, high)}
           today={now}

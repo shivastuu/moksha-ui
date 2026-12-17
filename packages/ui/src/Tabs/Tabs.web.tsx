@@ -1,5 +1,6 @@
 'use client';
 
+import { useRegion } from '../locales/context';
 import { withStyles } from '../theme/withStyles.web';
 import { tabsCss } from './Tabs.css';
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
@@ -9,6 +10,7 @@ import type { TabsProps } from './Tabs.shared';
 
 /** Tabs with an underline that slides and resizes to the selected tab, on the theme's smooth spring */
 export function Tabs({ items, value, defaultValue, onValueChange, accessibilityLabel, testID }: TabsProps) {
+  const rtl = useRegion().direction === 'rtl';
   const [selected, setSelected] = useControllableState(value, defaultValue ?? items[0]?.value ?? '', onValueChange);
   const index = items.findIndex((item) => item.value === selected);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -32,7 +34,7 @@ export function Tabs({ items, value, defaultValue, onValueChange, accessibilityL
   }, [index, items.length]);
 
   const onKeyDown = (event: KeyboardEvent) => {
-    const next = nextIndex(event.key, Math.max(index, 0), items.length);
+    const next = nextIndex(event.key, Math.max(index, 0), items.length, rtl);
     if (next === null) {
       return;
     }

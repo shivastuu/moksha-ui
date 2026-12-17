@@ -1,11 +1,13 @@
 'use client';
 
+import { useRegion } from '../locales/context';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { ChevronIcon } from '../Icon/ChevronIcon.web';
-import { addMonths, compareDays, dayText, inRange, monthGrid, monthIndex, monthNames, moveDay, sameDay, spokenDay, weekdayNames, type Day } from './DatePicker.shared';
+import { addMonths, compareDays, dayText, inRange, monthGrid, monthIndex, calendarLabels, moveDay, sameDay, type Day } from './DatePicker.shared';
 
 interface CalendarProps {
   selected?: Day;
+  locale?: string;
   start: Day;
   today: Day;
   min?: Day;
@@ -15,12 +17,15 @@ interface CalendarProps {
 }
 
 /** A month grid with the WAI-ARIA date grid keys: arrows, Page Up/Down for months, Home/End for the week */
-export function Calendar({ selected, start, today, min, max, weekStartsOn, onPick }: CalendarProps) {
+export function Calendar({ locale, selected, start, today, min, max, weekStartsOn, onPick }: CalendarProps) {
+  const region = useRegion();
+  const rtl = region.direction === 'rtl';
+  const labels = calendarLabels(locale);
   const [focus, setFocus] = useState(start);
   const [direction, setDirection] = useState<'next' | 'previous'>();
   const grid = useRef<HTMLTableElement>(null);
   const titleId = useId();
-  const weekdays = Array.from({ length: 7 }, (_, index) => weekdayNames[(index + weekStartsOn) % 7]!);
+  const weekdays = Array.from({ length: 7 }, (_, index) => labels.weekdays[(index + weekStartsOn) % 7]!);
   const days = monthGrid(focus.year, focus.month, weekStartsOn);
 
   // Runs after the popover's own focus handling, so the grid's day wins
@@ -36,7 +41,7 @@ export function Calendar({ selected, start, today, min, max, weekStartsOn, onPic
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
-    const next = moveDay(event.key, focus, weekStartsOn);
+    const next = moveDay(rtl && event.key === 'ArrowRight' ? 'ArrowLeft' : rtl && event.key === 'ArrowLeft' ? 'ArrowRight' : event.key, focus, weekStartsOn);
     if (next) {
       event.preventDefault();
       go(next);
@@ -44,30 +49,30 @@ export function Calendar({ selected, start, today, min, max, weekStartsOn, onPic
   };
 
   return (
-    <div className="ds-calendar">
+    <div className="ds-calendar" dir={region.direction} lang={locale}>
       <div className="ds-calendar__header">
-        <button type="button" className="ds-calendar__nav ds-press ds-press--object" aria-label="Previous month" disabled={!!min && monthIndex(focus) <= monthIndex(min)} onClick={() => go(addMonths(focus, -1))}>
-          <ChevronIcon direction="left" />
+        <button type="button" className="ds-calendar__nav ds-press ds-press--object" aria-label={region.messages.previous} disabled={!!min && monthIndex(focus) <= monthIndex(min)} onClick={() => go(addMonths(focus, -1))}>
+          <ChevronIcon direction={rtl ? 'right' : 'left'} />
         </button>
         <span id={titleId} className="ds-calendar__title" aria-live="polite">
-          {monthNames[focus.month - 1]} {focus.year}
+          {labels.heading(focus)}
         </span>
         <button
           type="button"
           className="ds-calendar__nav ds-press ds-press--object"
-          aria-label="Next month"
+          aria-label={region.messages.next}
           disabled={!!max && monthIndex(focus) >= monthIndex(max)}
           onClick={() => go(addMonths(focus, 1))}
         >
-          <ChevronIcon direction="right" />
+          <ChevronIcon direction={rtl ? 'left' : 'right'} />
         </button>
       </div>
       <table ref={grid} className="ds-calendar__grid" role="grid" aria-labelledby={titleId} onKeyDown={onKeyDown}>
         <thead>
           <tr>
-            {weekdays.map((name) => (
+            {weekdays.map((name, index) => (
               <th key={name} scope="col" abbr={name} className="ds-calendar__weekday">
-                {name.slice(0, 2)}
+                {labels.abbreviated[(index + weekStartsOn) % 7]}
               </th>
             ))}
           </tr>
@@ -85,7 +90,7 @@ export function Calendar({ selected, start, today, min, max, weekStartsOn, onPic
                       type="button"
                       className="ds-calendar__day ds-press ds-press--object"
                       tabIndex={sameDay(day, focus) ? 0 : -1}
-                      aria-label={spokenDay(day)}
+                      aria-label={labels.spoken(day)}
                       aria-current={sameDay(day, today) ? 'date' : undefined}
                       aria-disabled={!enabled || undefined}
                       data-outside={day.month !== focus.month || undefined}
@@ -97,7 +102,7 @@ export function Calendar({ selected, start, today, min, max, weekStartsOn, onPic
                         }
                       }}
                     >
-                      {day.day}
+                      {labels.number(day.day)}
                     </button>
                   </td>
                 );

@@ -1,3 +1,4 @@
+import { useRegion } from '../locales/context';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { buttonDepth } from '../Button/Button.shared';
@@ -7,10 +8,11 @@ import { Press } from '../motion/Press.native';
 import { useTheme } from '../theme/context';
 import { fontFor, textStyleFor } from '../theme/textStyle';
 import { textTones } from '../utils/tones';
-import { addMonths, dayText, inRange, monthGrid, monthIndex, monthNames, sameDay, spokenDay, weekdayNames, type Day } from './DatePicker.shared';
+import { addMonths, dayText, inRange, monthGrid, monthIndex, calendarLabels, sameDay, type Day } from './DatePicker.shared';
 
 interface CalendarProps {
   selected?: Day;
+  locale?: string;
   start: Day;
   today: Day;
   min?: Day;
@@ -22,13 +24,16 @@ interface CalendarProps {
 const size = 40;
 
 /** A month grid of day buttons, with month arrows */
-export function Calendar({ selected, start, today, min, max, weekStartsOn, onPick }: CalendarProps) {
+export function Calendar({ locale, selected, start, today, min, max, weekStartsOn, onPick }: CalendarProps) {
+  const region = useRegion();
+  const rtl = region.direction === 'rtl';
+  const labels = calendarLabels(locale);
   const theme = useTheme();
   const { colors, space, radius, opacity } = theme;
   const depth = buttonDepth(colors);
   const [month, setMonth] = useState(start);
   const days = monthGrid(month.year, month.month, weekStartsOn);
-  const weekdays = Array.from({ length: 7 }, (_, index) => weekdayNames[(index + weekStartsOn) % 7]!);
+  const weekdays = Array.from({ length: 7 }, (_, index) => labels.weekdays[(index + weekStartsOn) % 7]!);
   const nav = (label: string, direction: 'left' | 'right', disabled: boolean, step: number) => (
     <Press
       object
@@ -45,18 +50,18 @@ export function Calendar({ selected, start, today, min, max, weekStartsOn, onPic
   );
 
   return (
-    <View style={{ gap: space.sm, alignSelf: 'center' }}>
+    <View style={{ direction: region.direction, gap: space.sm, alignSelf: 'center' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        {nav('Previous month', 'left', !!min && monthIndex(month) <= monthIndex(min), -1)}
+        {nav(region.messages.previous, rtl ? 'right' : 'left', !!min && monthIndex(month) <= monthIndex(min), -1)}
         <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[textStyleFor(theme, 'body'), fontFor(theme, 'semibold'), { color: colors.text }]}>
-          {monthNames[month.month - 1]} {month.year}
+          {labels.heading(month)}
         </Text>
-        {nav('Next month', 'right', !!max && monthIndex(month) >= monthIndex(max), 1)}
+        {nav(region.messages.next, rtl ? 'left' : 'right', !!max && monthIndex(month) >= monthIndex(max), 1)}
       </View>
       <View style={{ flexDirection: 'row' }}>
-        {weekdays.map((name) => (
+        {weekdays.map((name, index) => (
           <Text key={name} accessibilityLabel={name} style={[textStyleFor(theme, 'caption'), fontFor(theme, 'medium'), { width: size + 2, textAlign: 'center', color: colors.textMuted }]}>
-            {name.slice(0, 2)}
+            {labels.abbreviated[(index + weekStartsOn) % 7]}
           </Text>
         ))}
       </View>
@@ -75,7 +80,7 @@ export function Calendar({ selected, start, today, min, max, weekStartsOn, onPic
                   ink={chosen ? colors.textOnPrimary : colors.text}
                   fill={chosen ? colors.primary : undefined}
                   accessibilityRole="button"
-                  accessibilityLabel={isToday ? `${spokenDay(day)}, today` : spokenDay(day)}
+                  accessibilityLabel={isToday ? `${labels.spoken(day)}, ${region.messages.today}` : labels.spoken(day)}
                   accessibilityState={{ selected: chosen, disabled: !enabled }}
                   disabled={!enabled}
                   onPress={() => onPick(day)}
@@ -102,7 +107,7 @@ export function Calendar({ selected, start, today, min, max, weekStartsOn, onPic
                       },
                     ]}
                   >
-                    {day.day}
+                    {labels.number(day.day)}
                   </Text>
                 </Press>
               );

@@ -1,3 +1,4 @@
+import { useRegion } from '../locales/context';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, Text, View } from 'react-native';
 import { useReducedMotion } from '../motion/useReducedMotion.native';
@@ -12,6 +13,7 @@ const inset = 3;
 
 /** A row of choices with a pill that springs to the selected one */
 export function SegmentedControl({ options, value, defaultValue, onValueChange, accessibilityLabel, testID }: SegmentedControlProps) {
+  const rtl = useRegion().direction === 'rtl';
   const theme = useTheme();
   const { colors, components, motion, radius, shadows, typography } = theme;
   const [selected, setSelected] = useControllableState(value, defaultValue ?? options[0]?.value ?? '', onValueChange);
@@ -45,12 +47,12 @@ export function SegmentedControl({ options, value, defaultValue, onValueChange, 
             position: 'absolute',
             top: inset,
             bottom: inset,
-            left: inset,
+            start: inset,
             width: segment,
             borderRadius: radius.full,
             backgroundColor: colors.surfaceRaised,
             boxShadow: `${shadows.sm}, 0px 0px 0px 1px ${surfaceColors(colors).edge}`,
-            transform: [{ translateX: Animated.multiply(position, segment) }],
+            transform: [{ translateX: Animated.multiply(position, rtl ? -segment : segment) }],
           }}
         />
       ) : null}

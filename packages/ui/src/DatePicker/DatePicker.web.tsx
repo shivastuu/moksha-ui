@@ -1,5 +1,6 @@
 'use client';
 
+import { useRegion } from '../locales/context';
 import { withStyles } from '../theme/withStyles.web';
 import { datePickerCss } from './DatePicker.css';
 import { useId, useRef, useState } from 'react';
@@ -9,7 +10,7 @@ import { Popover } from '../Popover/Popover.web';
 import { FieldShell } from '../TextField/FieldShell.web';
 import { useControllableState } from '../utils/useControllableState';
 import { Calendar } from './Calendar.web';
-import { dayText, localToday, parseDay, shortDay, spokenDay, startDay, type DatePickerProps } from './DatePicker.shared';
+import { dayText, localToday, parseDay, calendarLabels, startDay, type DatePickerProps } from './DatePicker.shared';
 
 const CalendarIcon = () => (
   <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -18,14 +19,18 @@ const CalendarIcon = () => (
 );
 
 /** A date field that opens a month calendar in a popover */
-export function DatePicker({ label, value, defaultValue = '', onValueChange, min, max, placeholder = 'Choose a date', helperText, error, disabled, required, weekStartsOn = 0, today, testID }: DatePickerProps) {
+export function DatePicker({ label, value, defaultValue = '', onValueChange, min, max, placeholder, locale, timeZone, helperText, error, disabled, required, weekStartsOn = 0, today, testID }: DatePickerProps) {
+  const region = useRegion();
+  locale ??= region.locale;
+  placeholder ??= region.messages.placeholder;
+  const labels = calendarLabels(locale);
   const [text, setText] = useControllableState(value, defaultValue, onValueChange);
   const [open, setOpen] = useState(false);
   const [shaking, shakeDone] = useShakeOnError(error);
   const anchor = useRef<HTMLDivElement>(null);
   const id = useId();
   const selected = parseDay(text);
-  const now = parseDay(today) ?? localToday();
+  const now = parseDay(today) ?? localToday(timeZone ?? region.timeZone);
   const [low, high] = [parseDay(min), parseDay(max)];
   const message = error ?? helperText;
 
@@ -45,15 +50,16 @@ export function DatePicker({ label, value, defaultValue = '', onValueChange, min
           onClick={() => setOpen(!open)}
           data-testid={testID}
         >
-          <span aria-hidden="true">{selected ? shortDay(selected) : placeholder}</span>
+          <span aria-hidden="true">{selected ? labels.short(selected) : placeholder}</span>
           <span id={`${id}-value`} className="ds-visually-hidden">
-            {selected ? spokenDay(selected) : placeholder}
+            {selected ? labels.spoken(selected) : placeholder}
           </span>
           <CalendarIcon />
         </button>
       </div>
-      <Popover anchor={anchor} open={open} onClose={() => setOpen(false)} accessibilityLabel={`Choose ${label}`} align="start">
+      <Popover anchor={anchor} open={open} onClose={() => setOpen(false)} accessibilityLabel={region.messages.choose.replace('{x}', () => label)} align="start">
         <Calendar
+          locale={locale}
           selected={selected}
           start={startDay(selected, now, low, high)}
           today={now}
