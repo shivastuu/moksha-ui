@@ -89,6 +89,16 @@ describe('fields built on TextField (native)', () => {
     expect(screen.getByTestId('amount').props.inputMode).toBe('decimal');
   });
 
+  it('keeps malformed drafts visible without returning them as payment amounts', async () => {
+    const onChangeText = jest.fn();
+    await render(<AmountField label="Total" locale="de-DE" currencyCode="EUR" testID="amount" onChangeText={onChangeText} />);
+    await fireEvent.changeText(screen.getByTestId('amount'), '-50');
+    expect(screen.getByTestId('amount').props.value).toBe('-50');
+    expect(onChangeText).toHaveBeenLastCalledWith('');
+    await fireEvent.changeText(screen.getByTestId('amount'), '1.234,50');
+    expect(onChangeText).toHaveBeenLastCalledWith('1234.50');
+  });
+
   it('masks an account number after blur', async () => {
     await render(<AccountNumberField label="Account number" testID="acc" />);
     const input = screen.getByTestId('acc');

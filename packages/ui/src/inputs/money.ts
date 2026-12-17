@@ -106,6 +106,7 @@ export function readAmount(text: string, decimals: number, locale: string, symbo
   if (!/^\d*$/.test(digits)) return null;
   if (digits !== whole && ascii(fmt.format(BigInt(digits || '0'))) !== whole &&
       !editedDigit(ascii(previous), ascii(input))) return null;
+  if (!digits && fraction === undefined) return null;
   const raw = digits.replace(/^0+(?=\d)/, '') || '0';
   return fraction === undefined ? raw : raw + '.' + fraction;
 }

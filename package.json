@@ -12,7 +12,10 @@
     "typecheck": "npm run typecheck -w @moksha-ui/tokens -w @moksha-ui/core",
     "test:bundles": "node scripts/component-exports.mjs --check && node scripts/check-bundles.mjs",
     "storybook": "npm run storybook -w docs",
-    "native": "npm start -w native-demo"
+    "native": "npm start -w native-demo",
+    "build:site": "npm run site -w docs",
+    "test:ci": "npm test -w @moksha-ui/tokens && npm run test:ci -w @moksha-ui/core",
+    "typecheck:demo": "tsc -p apps/native-demo --noEmit && tsc -p apps/docs/showcase --noEmit"
   },
   "engines": {
     "node": ">=22"

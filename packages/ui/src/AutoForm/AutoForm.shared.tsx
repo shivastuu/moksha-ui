@@ -91,7 +91,9 @@ export function validateForm<F extends readonly AutoFormField[]>(fields: F, valu
   for (const field of fields) {
     const value = values[field.name] ?? '';
     let error: string | undefined;
-    if (!value) {
+    if (typeof value !== 'string') {
+      error = 'Enter a text value';
+    } else if (!value) {
       // OTP labels are usually instructions ("Enter OTP"), so say how many digits instead
       error = !field.required ? undefined : field.type === 'otp' ? typeError(field, value) : `${field.label} is required`;
     } else {
@@ -185,7 +187,7 @@ export function createAutoForm(ui: PlatformComponents) {
         return;
       }
       setSubmitted(true);
-      const invalidField = fields.find(field => invalid.current.has(field.name));
+      const invalidField = fields.find(field => (field.type === 'phone' || field.type === 'amount') && invalid.current.has(field.name));
       if (invalidField) {
         handles.current[invalidField.name]?.focus();
         return;

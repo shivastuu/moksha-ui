@@ -93,7 +93,8 @@ export function TextField({
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     selectedOnFocus.current = null;
     const text = event.target.value;
-    const next = parseEdit ? parseEdit(text, display) : clampRaw(text, parse, maxLength);
+    const pasted = (event.nativeEvent as InputEvent).inputType === 'insertFromPaste';
+    const next = parseEdit ? parseEdit(text, pasted ? '' : display) : clampRaw(text, parse, maxLength);
     const caret = event.target.selectionStart ?? text.length;
     pendingCaret.current = Math.min(parse(text.slice(0, caret)).length, next.length);
     setRaw(next);

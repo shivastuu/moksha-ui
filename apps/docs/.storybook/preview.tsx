@@ -28,7 +28,7 @@ const preview: Preview = {
         <div
           style={{
             minHeight: '100vh',
-            padding: 32,
+            padding: 'clamp(12px, 3vw, 32px)',
             boxSizing: 'border-box',
             background: 'var(--ds-color-background)',
             color: 'var(--ds-color-text)',

@@ -404,7 +404,8 @@
   "scripts": {
     "build": "bob build && node scripts/esm-metadata.mjs",
     "test": "vitest run && jest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:ci": "vitest run --maxWorkers=4 && jest --runInBand"
   },
   "dependencies": {
     "@moksha-ui/tokens": "^0.1.0"
