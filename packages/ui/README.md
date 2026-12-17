@@ -17,6 +17,43 @@ npm install @moksha-ui/core
 
 Needs React 19. On native, React Native 0.87 or newer with the New Architecture: gradients use `backgroundImage`, which drops its `experimental_` prefix in 0.87, and shadows use `boxShadow`.
 
+## Platform imports and shared themes
+
+The root import still works. For a predictable dependency graph, import the components you use directly. These paths are available in the repository build and require the next package release.
+
+```tsx
+import { ThemeProvider, createTheme } from '@moksha-ui/core/theme';
+import { AmountField } from '@moksha-ui/core/AmountField';
+import { Button } from '@moksha-ui/core/Button';
+
+const theme = createTheme({ brandColor: '#007965' });
+
+export function Transfer() {
+  return (
+    <ThemeProvider theme={theme}>
+      <AmountField label="Amount" locale="de-DE" currencyCode="EUR" />
+      <Button>Review transfer</Button>
+    </ThemeProvider>
+  );
+}
+```
+
+The `react-native` export condition selects native components. Standard web bundlers select the default DOM implementations. Both use the same tokens, theme definitions and context API. The web provider supplies variables and shared motion rules. Each rendered component supplies its own React 19 stylesheet, deduplicated by resource name. The optional prism stays in its separate web entry.
+
+Use direct imports when Metro or another bundler retains unused barrel exports. A component may include dependencies such as icons, field shells, or shared helpers. Exact bundle sizes depend on the toolchain. Regenerate direct exports with `node scripts/component-exports.mjs` when adding public components.
+
+## International financial inputs
+
+- Pass a BCP 47 `locale` and ISO 4217 `currencyCode` to `AmountField`, `RollingAmount`, `TransactionRow` and `Receipt`. Defaults remain `en-IN` and `INR`. Setting a locale does not convert money. Currency precision comes from the runtime's `Intl.NumberFormat` unless you supply `decimals`.
+- `AmountField` shows a prefix and localized digits. Store its raw value as a decimal string with a period. For example, entering `1.234,50` in German returns `"1234.50"`. Use `formatMoney(1234.5, { locale: 'de-DE', currencyCode: 'EUR' })` for read-only output with localized symbol placement.
+- Use `toMinorUnits('1234.50', 2)` to get `123450n` without floating-point arithmetic. Pass the correct precision for the currency. Serialize a bigint as a string when sending JSON.
+- Use `<PhoneField label="Mobile" countryCode="+55" nationalLength={11} groups={[2, 5, 4]} />`. The calling code is separate from the national digits. International parsing accepts a matching explicit prefix. For countries outside India, provide national length and custom validation for country-specific rules.
+- Localize labels, hints, `invalidInputMessage`, `statusLabel`, and `hiddenLabel` in your app. The package does not include full translations, exchange rates or country numbering plans.
+
+### Migration from 0.2.0
+
+Malformed amounts, excess precision and mismatched or overlong phone numbers now remain visible for correction and emit an empty raw string. Use `onInvalidInputChange` to distinguish a rejected edit from a cleared field. AutoForm blocks invalid drafts even on optional fields. `parseAmount` now returns an empty string for malformed input. A trailing separator is an editing state and fails final validation. Validate again on the server and use an idempotent payment endpoint.
+
 ## Web
 
 Load the Inter font, then wrap your app. There are no CSS files to import, and it works with server rendering and the Next.js App Router.

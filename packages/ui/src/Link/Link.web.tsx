@@ -1,10 +1,12 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { linkCss } from './Link.css';
 import type { LinkProps } from './Link.shared';
 
 /** A link whose underline grows in on hover, with an arrow for external links */
 export function Link({ children, href, onPress, external, tone = 'primary', underline = 'hover', testID }: LinkProps) {
-  return (
+  return withStyles('Link', linkCss,
     <a
       className={`ds-link ds-link--${tone} ds-link--underline-${underline}`}
       href={href}

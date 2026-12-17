@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "storybook": "storybook dev -p 6007",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "site": "vite build showcase --base ./ --outDir ../dist --emptyOutDir && storybook build -o dist/storybook"
   },
   "dependencies": {
     "@moksha-ui/core": "*",

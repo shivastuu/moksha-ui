@@ -18,17 +18,19 @@ export function SlideToConfirm({ label, onConfirm, pendingLabel = 'Processing', 
   const [state, setState] = useState<SlideState>('idle');
   const [width, setWidth] = useState(0);
   const offset = useRef(new Animated.Value(0)).current;
-  const travel = Math.max(1, width - slide.knob - slide.inset * 2);
+  const travel = Math.max(0, width - slide.knob - slide.inset * 2);
   const ready = state === 'idle' && !disabled;
   const breath = useBreathe(state === 'pending');
 
   const springTo = (toValue: number) => Animated.spring(offset, { toValue, ...motion.spring.snappy, useNativeDriver: true }).start();
 
+  const locked = useRef(false);
   const confirm = async () => {
-    if (!ready) {
+    if (!ready || locked.current) {
       return;
     }
     springTo(travel);
+    locked.current = true;
     setState('pending');
     try {
       await onConfirm();
@@ -36,6 +38,7 @@ export function SlideToConfirm({ label, onConfirm, pendingLabel = 'Processing', 
     } catch {
       // Fail closed: back to the start, never "Done"
       springTo(0);
+      locked.current = false;
       setState('idle');
     }
   };
@@ -45,22 +48,25 @@ export function SlideToConfirm({ label, onConfirm, pendingLabel = 'Processing', 
   Object.assign(latest.current, { ready, travel, confirm, springTo });
   const responder = useRef(
     PanResponder.create({
-      onStartShouldSetPanResponder: () => latest.current.ready,
-      onMoveShouldSetPanResponder: () => latest.current.ready,
+      onStartShouldSetPanResponder: () => latest.current.ready && latest.current.travel > 0,
+      onMoveShouldSetPanResponder: () => latest.current.ready && latest.current.travel > 0,
       onPanResponderTerminationRequest: () => false,
       onPanResponderMove: (_, gesture) => {
         latest.current.position = clampOffset(gesture.dx, latest.current.travel);
         offset.setValue(latest.current.position);
       },
       onPanResponderRelease: () => {
-        if (latest.current.position >= latest.current.travel * slide.threshold) {
+        if (latest.current.travel > 0 && latest.current.position >= latest.current.travel * slide.threshold) {
           void latest.current.confirm();
         } else {
           latest.current.springTo(0);
         }
         latest.current.position = 0;
       },
-      onPanResponderTerminate: () => latest.current.springTo(0),
+      onPanResponderTerminate: () => {
+        latest.current.position = 0;
+        latest.current.springTo(0);
+      },
     })
   ).current;
 
@@ -96,7 +102,7 @@ export function SlideToConfirm({ label, onConfirm, pendingLabel = 'Processing', 
           {
             color: colors.textOnPrimary,
             // Fades as the knob moves; breathes while paying
-            opacity: state === 'idle' ? offset.interpolate({ inputRange: [0, travel * 0.6], outputRange: [1, 0], extrapolate: 'clamp' }) : state === 'pending' ? breathOpacity(breath, motion.breathe.low) : 1,
+            opacity: state === 'idle' ? offset.interpolate({ inputRange: [0, Math.max(1, travel * 0.6)], outputRange: [1, 0], extrapolate: 'clamp' }) : state === 'pending' ? breathOpacity(breath, motion.breathe.low) : 1,
           },
         ]}
       >

@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { switchCss } from './Switch.css';
 import { useId } from 'react';
 import { useControllableState } from '../utils/useControllableState';
 import type { SwitchProps } from './Switch.shared';
@@ -26,9 +28,9 @@ export function Switch({ checked, defaultChecked = false, onCheckedChange, label
     </button>
   );
   if (!label) {
-    return control;
+    return withStyles('Switch', switchCss, control);
   }
-  return (
+  return withStyles('Switch', switchCss,
     <label className="ds-control-row" htmlFor={id} data-disabled={disabled || undefined}>
       <span className="ds-control-row__text">
         <span id={`${id}-label`} className="ds-control-row__label">

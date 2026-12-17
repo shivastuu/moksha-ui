@@ -8,48 +8,87 @@ import {
   formatAmount,
   formatPhone,
   maskAccountNumber,
-  parseAmount,
+  parsePhone,
+  groupDigits,
 } from './format';
 
-type Preset<Fixed extends keyof TextFieldProps> = Omit<TextFieldProps, Fixed>;
+import { moneySettings, numberProfile, readAmount, type MoneyOptions } from './money';
 
-export interface PhoneFieldProps extends Preset<'format' | 'parse' | 'inputMode' | 'prefix' | 'maxLength'> {
-  /** Country code shown before the number @default '+91' */
+type Preset<Fixed extends keyof TextFieldProps> = Omit<TextFieldProps, Fixed | 'parseEdit'>;
+
+interface StrictInput {
+  invalidInputMessage?: string;
+  onInvalidInputChange?: (invalid: boolean) => void;
+}
+
+// Rejected text stays visible for correction but never becomes a usable raw value.
+function useDraft(read: (text: string, previous: string) => string | null, notify?: StrictInput['onInvalidInputChange']) {
+  const [draft, setDraft] = useState('');
+  return {
+    draft,
+    parseEdit(text: string, previous: string) {
+      const value = text ? read(text, draft ? '' : previous) : '';
+      setDraft(value === null ? text : '');
+      notify?.(value === null);
+      return value ?? '';
+    },
+  };
+}
+
+export interface PhoneFieldProps extends Preset<'format' | 'parse' | 'inputMode' | 'prefix' | 'maxLength'>, StrictInput {
+  /** Selected calling code including the plus sign. Defaults to +91. */
   countryCode?: string;
+  nationalLength?: number;
+  groups?: number[];
 }
 
 export function createPhoneField(TextField: ComponentType<TextFieldProps>) {
-  return function PhoneField({ countryCode = '+91', ...props }: PhoneFieldProps) {
+  return function PhoneField({
+    countryCode = '+91', groups, nationalLength, invalidInputMessage = 'Check the number and country code',
+    onInvalidInputChange, ...props
+  }: PhoneFieldProps) {
+    const { draft, parseEdit } = useDraft(text => parsePhone(text, countryCode, nationalLength) || null, onInvalidInputChange);
     return (
       <TextField
+        {...props}
         inputMode="tel"
         autoComplete="tel-national"
-        maxLength={10}
         prefix={countryCode}
-        format={formatPhone}
+        format={v => !v ? draft : groups ? groupDigits(v, groups) : countryCode === '+91' ? formatPhone(v) : v}
         parse={digitsOnly}
-        {...props}
+        parseEdit={parseEdit}
+        error={draft ? invalidInputMessage : props.error}
       />
     );
   };
 }
 
-export interface AmountFieldProps extends Preset<'format' | 'parse' | 'inputMode' | 'prefix'> {
-  /** Currency symbol shown before the amount @default '₹' */
+export interface AmountFieldProps extends Preset<'format' | 'parse' | 'inputMode' | 'prefix'>, StrictInput, MoneyOptions {
+  /** Optional display prefix overriding the ISO currency symbol. */
   currency?: string;
-  /** Decimal places allowed @default 2 */
-  decimals?: number;
 }
 
 export function createAmountField(TextField: ComponentType<TextFieldProps>) {
-  return function AmountField({ currency = '₹', decimals = 2, ...props }: AmountFieldProps) {
+  return function AmountField({
+    currency, currencyCode, locale = 'en-IN', decimals, invalidInputMessage = 'Enter a valid amount',
+    onInvalidInputChange, maxLength, ...props
+  }: AmountFieldProps) {
+    const settings = moneySettings({ locale, currencyCode, decimals });
+    const prefix = currency ?? settings.symbol;
+    const { ascii, ungroup } = numberProfile(locale);
+    const { draft, parseEdit } = useDraft((text, previous) => {
+      const raw = readAmount(text, settings.decimals, locale, prefix, previous);
+      return raw && maxLength !== undefined && raw.length > maxLength ? null : raw;
+    }, onInvalidInputChange);
     return (
       <TextField
-        inputMode={decimals > 0 ? 'decimal' : 'numeric'}
-        prefix={currency}
-        format={formatAmount}
-        parse={(text) => parseAmount(text, decimals)}
         {...props}
+        inputMode={settings.decimals > 0 ? 'decimal' : 'numeric'}
+        prefix={prefix}
+        format={v => v ? formatAmount(v, locale) : draft}
+        parse={text => draft ? text : ungroup(ascii(text))}
+        parseEdit={parseEdit}
+        error={draft ? invalidInputMessage : props.error}
       />
     );
   };

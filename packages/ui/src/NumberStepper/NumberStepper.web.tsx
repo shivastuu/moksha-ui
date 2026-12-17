@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { stepperCss } from './NumberStepper.css';
 import { useId, useRef, type KeyboardEvent } from 'react';
 import { useControllableState } from '../utils/useControllableState';
 import { clampValue, type NumberStepperProps } from './NumberStepper.shared';
@@ -27,7 +29,7 @@ export function NumberStepper({ label, value, defaultValue, onValueChange, min =
     }
   };
 
-  return (
+  return withStyles('NumberStepper', stepperCss,
     <div className={`ds-stepper${disabled ? ' ds-stepper--disabled' : ''}`} data-testid={testID}>
       <span id={id} className="ds-stepper__label">
         {label}

@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { buttonCss } from './Button.css';
 import type { ButtonProps } from './Button.shared';
 
 export function Button({
@@ -13,7 +15,7 @@ export function Button({
   accessibilityLabel,
   testID,
 }: ButtonProps) {
-  return (
+  return withStyles('Button', buttonCss,
     <button
       type="button"
       className={`ds-button ds-button--${variant} ds-button--${size}${fullWidth ? ' ds-button--full' : ''}`}

@@ -32,7 +32,7 @@ describe('Surface (web)', () => {
         <Surface variant="glass">Balance</Surface>
       </ThemeProvider>
     );
-    const css = document.querySelector('style[data-href="shivastu-ui"]')?.textContent ?? '';
+    const css = document.querySelector('style[data-href="moksha-ui-Surface"]')?.textContent ?? '';
     expect(css).toContain('backdrop-filter:blur(var(--ds-surface-blur)) saturate(var(--ds-glass-saturation))');
     expect(css).toContain('@media (prefers-reduced-transparency:reduce)');
     expect(css).toContain('@supports not');

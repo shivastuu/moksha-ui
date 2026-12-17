@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { slideCss } from './SlideToConfirm.css';
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import { CheckIcon } from '../Icon/CheckIcon.web';
 import { ChevronIcon } from '../Icon/ChevronIcon.web';
@@ -15,15 +17,17 @@ export function SlideToConfirm({ label, onConfirm, pendingLabel = 'Processing', 
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
   const track = useRef<HTMLDivElement>(null);
-  const grabbedAt = useRef(0);
-  const travel = () => (track.current ? track.current.clientWidth - slide.knob - slide.inset * 2 : 0);
+  const active = useRef<{ id: number; start: number } | null>(null);
+  const travel = () => (track.current ? Math.max(0, track.current.clientWidth - slide.knob - slide.inset * 2) : 0);
   const ready = state === 'idle' && !disabled;
 
+  const locked = useRef(false);
   const confirm = async () => {
-    if (!ready) {
+    if (!ready || locked.current) {
       return;
     }
     setOffset(travel());
+    locked.current = true;
     setState('pending');
     try {
       await onConfirm();
@@ -31,33 +35,39 @@ export function SlideToConfirm({ label, onConfirm, pendingLabel = 'Processing', 
     } catch {
       // Fail closed: back to the start, never "Done"
       setOffset(0);
+      locked.current = false;
       setState('idle');
     }
   };
 
   const grab = (event: PointerEvent<HTMLSpanElement>) => {
-    if (!ready) {
-      return;
-    }
+    if (!ready || active.current || event.button !== 0 || !travel()) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    grabbedAt.current = event.clientX - offset;
+    active.current = { id: event.pointerId, start: event.clientX };
     setDragging(true);
   };
-  const drag = (event: PointerEvent<HTMLSpanElement>) => dragging && setOffset(clampOffset(event.clientX - grabbedAt.current, travel()));
-  const release = () => {
-    if (!dragging) {
-      return;
+  const drag = (event: PointerEvent<HTMLSpanElement>) => {
+    const pointer = active.current;
+    if (pointer && pointer.id === event.pointerId) {
+      setOffset(clampOffset(event.clientX - pointer.start, travel()));
     }
+  };
+  const cancel = (event: PointerEvent<HTMLSpanElement>) => {
+    if (active.current?.id !== event.pointerId) return;
+    active.current = null;
     setDragging(false);
-    if (offset >= travel() * slide.threshold) {
-      void confirm();
-    } else {
-      setOffset(0);
-    }
+    setOffset(0);
+  };
+  const release = (event: PointerEvent<HTMLSpanElement>) => {
+    const pointer = active.current;
+    if (!pointer || pointer.id !== event.pointerId) return;
+    cancel(event);
+    const length = travel();
+    if (length > 0 && event.clientX - pointer.start >= length * slide.threshold) void confirm();
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Enter' || event.key === ' ') {
+    if (!event.repeat && !active.current && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault();
       void confirm();
     }
@@ -67,7 +77,7 @@ export function SlideToConfirm({ label, onConfirm, pendingLabel = 'Processing', 
 
   const text = state === 'done' ? doneLabel : state === 'pending' ? pendingLabel : label;
   const length = travel();
-  return (
+  return withStyles('SlideToConfirm', slideCss,
     <div
       ref={track}
       className="ds-slide"
@@ -87,7 +97,7 @@ export function SlideToConfirm({ label, onConfirm, pendingLabel = 'Processing', 
       <span className="ds-slide__label" aria-hidden="true">
         {text}
       </span>
-      <span className="ds-slide__knob" aria-hidden="true" onPointerDown={grab} onPointerMove={drag} onPointerUp={release} onPointerCancel={release}>
+      <span className="ds-slide__knob" aria-hidden="true" onPointerDown={grab} onPointerMove={drag} onPointerUp={release} onPointerCancel={cancel} onLostPointerCapture={cancel}>
         {state === 'done' ? (
           <CheckIcon />
         ) : state === 'pending' ? (

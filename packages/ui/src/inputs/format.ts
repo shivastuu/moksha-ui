@@ -24,31 +24,21 @@ export const formatPhone = (digits: string) => groupDigits(digits, [5, 5]);
 /** 10 digits starting with 6–9 */
 export const isValidIndianMobile = (digits: string) => /^[6-9]\d{9}$/.test(digits);
 
-/**
- * Keeps a typed amount as a plain number string: digits and one decimal point,
- * at most `decimals` decimal places, no leading zeros. "₹ 0012,34.567" → "1234.56"
- */
-export function parseAmount(text: string, decimals = 2) {
-  const cleaned = text.replace(/[^\d.]/g, '');
-  const dot = cleaned.indexOf('.');
-  const whole = (dot === -1 ? cleaned : cleaned.slice(0, dot)).replace(/^0+(?=\d)/, '');
-  if (dot === -1 || decimals === 0) {
-    return whole;
-  }
-  const fraction = cleaned.slice(dot + 1).replace(/\./g, '').slice(0, decimals);
-  return `${whole || '0'}.${fraction}`;
-}
+export { formatAmount, parseAmount } from './money';
 
-/** Indian digit grouping: "1234567.5" → "12,34,567.5" */
-export function formatAmount(value: string) {
-  if (!value) {
-    return '';
+/** Normalize an explicit international prefix only when it matches the selected calling code. */
+export function parsePhone(text: string, countryCode = '+91', length?: number) {
+  const input = text.trim().replace(/[()\s.-]/g, '');
+  if (!/^\+[1-9]\d{0,2}$/.test(countryCode) || !/^\+?\d+$/.test(input)) return '';
+  const international = input.startsWith('00') ? '+' + input.slice(2) : input;
+  if (international.startsWith('+') && !international.startsWith(countryCode)) return '';
+  let national = international.startsWith('+') ? international.slice(countryCode.length) : international;
+  if (countryCode === '+91' && !international.startsWith('+')) {
+    if (/^91\d{10}$/.test(national)) national = national.slice(2);
+    if (/^0\d{10}$/.test(national)) national = national.slice(1);
   }
-  const [whole = '', fraction] = value.split('.');
-  const lastThree = whole.slice(-3);
-  const rest = whole.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',');
-  const grouped = rest ? `${rest},${lastThree}` : lastThree;
-  return fraction === undefined ? grouped : `${grouped}.${fraction}`;
+  const limit = Math.min(16 - countryCode.length, length ?? (countryCode === '+91' ? 10 : 15));
+  return national.length <= limit ? national : '';
 }
 
 /** Bank account number in groups of four: "1234 5678 9012" */

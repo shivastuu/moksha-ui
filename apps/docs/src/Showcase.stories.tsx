@@ -29,7 +29,7 @@ function Panel({ scheme, children }: { scheme: ColorScheme; children: ReactNode 
           background: 'var(--ds-color-background)',
           color: 'var(--ds-color-text)',
           fontFamily: 'var(--ds-font-sans)',
-          padding: 28,
+          minWidth: 0, padding: 'clamp(12px, 3vw, 28px)',
           borderRadius: 24,
           border: '1px solid var(--ds-color-border)',
           display: 'grid',
@@ -46,11 +46,11 @@ function Panel({ scheme, children }: { scheme: ColorScheme; children: ReactNode 
 function HeroPanel({ scheme }: { scheme: ColorScheme }) {
   return (
     <Panel scheme={scheme}>
-      <div style={{ padding: 20, borderRadius: 20, background: backdrop }}>
+      <div style={{ padding: 'clamp(6px, 2vw, 20px)', borderRadius: 20, background: backdrop }}>
         <Surface variant="glass" padding="xl" radius="xl">
           <div style={{ fontSize: 13, color: 'var(--ds-color-text-muted)' }}>Card balance</div>
           <div style={{ fontSize: 30, fontWeight: 600, margin: '4px 0 16px' }}>₹ 24,580.00</div>
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             <Button size="sm">Pay bill</Button>
             <Button size="sm" variant="secondary">
               Statement
@@ -61,7 +61,7 @@ function HeroPanel({ scheme }: { scheme: ColorScheme }) {
       <PhoneField label="Mobile number" defaultValue="9876543210" />
       <AmountField label="Amount" defaultValue="1250000" helperText="Indian digit grouping, raw value 1250000" />
       <OtpField label="Enter OTP" defaultValue="4839" />
-      <div style={{ display: 'flex', gap: 8 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         <Button>Primary</Button>
         <Button variant="secondary">Secondary</Button>
         <Button variant="ghost">Ghost</Button>
@@ -72,7 +72,7 @@ function HeroPanel({ scheme }: { scheme: ColorScheme }) {
 
 function Hero() {
   return (
-    <div id="showcase" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, width: 1040, padding: 8 }}>
+    <div id="showcase" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 400px), 1fr))', gap: 24, maxWidth: 1040, margin: 'auto', width: '100%', boxSizing: 'border-box' }}>
       <HeroPanel scheme="light" />
       <HeroPanel scheme="dark" />
     </div>
@@ -81,9 +81,9 @@ function Hero() {
 
 function Inputs() {
   return (
-    <div id="showcase" style={{ width: 1040, padding: 8 }}>
+    <div id="showcase" style={{ maxWidth: 1040, margin: 'auto', width: '100%', boxSizing: 'border-box' }}>
       <Panel scheme="light">
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 400px), 1fr))', gap: 24 }}>
           <TextField label="Full name" placeholder="As on your PAN card" helperText="We use this on your card" />
           <TextField label="PAN" defaultValue="ABCDE1234" error="Enter a valid 10-character PAN" required />
           <PhoneField label="Mobile number" defaultValue="9876543210" />
@@ -124,7 +124,7 @@ function ButtonsPanel({ scheme }: { scheme: ColorScheme }) {
 
 function Buttons() {
   return (
-    <div id="showcase" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, width: 1040, padding: 8 }}>
+    <div id="showcase" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 400px), 1fr))', gap: 24, maxWidth: 1040, margin: 'auto', width: '100%', boxSizing: 'border-box' }}>
       <ButtonsPanel scheme="light" />
       <ButtonsPanel scheme="dark" />
     </div>

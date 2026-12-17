@@ -1,10 +1,12 @@
+import { withStyles } from '../theme/withStyles.web';
+import { appBarCss } from './AppBar.css';
 import { ChevronIcon } from '../Icon/ChevronIcon.web';
 import { IconButton } from '../IconButton/IconButton.web';
 import type { AppBarProps } from './AppBar.shared';
 
 /** A screen's top bar: back, a centered title with an optional subtitle, and actions */
 export function AppBar({ title, subtitle, onBack, backLabel = 'Back', actions, headingLevel = 1, testID }: AppBarProps) {
-  return (
+  return withStyles('AppBar', appBarCss,
     <header className="ds-appbar" data-testid={testID}>
       <div className="ds-appbar__side">{onBack && <IconButton icon={<ChevronIcon direction="left" />} accessibilityLabel={backLabel} variant="ghost" onPress={onBack} />}</div>
       <div className="ds-appbar__titles">

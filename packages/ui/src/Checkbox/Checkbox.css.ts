@@ -1,5 +1,7 @@
-export const checkboxCss = `
-.ds-checkbox-row{justify-content:flex-start;align-items:flex-start;gap:var(--ds-space-md)}
+import { rowCss } from '../utils/controlRow.css';
+
+export const checkboxCss = `${rowCss}
+.ds-control-row.ds-checkbox-row{justify-content:flex-start;align-items:flex-start;gap:var(--ds-space-md)}
 .ds-checkbox{position:relative;flex-shrink:0;display:grid;place-items:center;box-sizing:border-box;width:var(--ds-checkbox-size);height:var(--ds-checkbox-size);margin-top:calc((var(--ds-line-height-md) - var(--ds-checkbox-size)) / 2);border:1.5px solid var(--ds-control-box-border);border-radius:var(--ds-checkbox-radius);background:var(--ds-color-background);color:var(--ds-color-text-on-primary);transition:background-color var(--ds-spring-snappy-duration) var(--ds-spring-snappy),border-color var(--ds-spring-snappy-duration) var(--ds-spring-snappy)}
 .ds-checkbox[data-state=checked],.ds-checkbox[data-state=mixed]{border-color:var(--ds-color-primary);background:var(--ds-color-primary)}
 .ds-checkbox__input{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);margin:0;opacity:0;cursor:inherit}

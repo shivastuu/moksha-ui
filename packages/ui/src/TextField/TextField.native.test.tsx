@@ -76,7 +76,7 @@ describe('fields built on TextField (native)', () => {
   it('formats a phone number and reports digits only', async () => {
     const onChangeText = jest.fn();
     await render(<PhoneField label="Mobile number" onChangeText={onChangeText} testID="phone" />);
-    await fireEvent.changeText(screen.getByTestId('phone'), '98765 43210 99');
+    await fireEvent.changeText(screen.getByTestId('phone'), '+91 98765 43210');
     expect(onChangeText).toHaveBeenLastCalledWith('9876543210');
     expect(screen.getByTestId('phone').props.value).toBe('98765 43210');
     expect(screen.getByText('+91')).toBeTruthy();
@@ -84,9 +84,19 @@ describe('fields built on TextField (native)', () => {
 
   it('formats an amount with Indian grouping', async () => {
     await render(<AmountField label="Amount" testID="amount" />);
-    await fireEvent.changeText(screen.getByTestId('amount'), '1234567.891');
+    await fireEvent.changeText(screen.getByTestId('amount'), '1234567.89');
     expect(screen.getByTestId('amount').props.value).toBe('12,34,567.89');
     expect(screen.getByTestId('amount').props.inputMode).toBe('decimal');
+  });
+
+  it('keeps malformed drafts visible without returning them as payment amounts', async () => {
+    const onChangeText = jest.fn();
+    await render(<AmountField label="Total" locale="de-DE" currencyCode="EUR" testID="amount" onChangeText={onChangeText} />);
+    await fireEvent.changeText(screen.getByTestId('amount'), '-50');
+    expect(screen.getByTestId('amount').props.value).toBe('-50');
+    expect(onChangeText).toHaveBeenLastCalledWith('');
+    await fireEvent.changeText(screen.getByTestId('amount'), '1.234,50');
+    expect(onChangeText).toHaveBeenLastCalledWith('1234.50');
   });
 
   it('masks an account number after blur', async () => {

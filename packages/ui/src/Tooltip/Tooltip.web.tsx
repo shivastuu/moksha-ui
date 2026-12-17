@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { floatingCss } from '../Popover/Popover.css';
 import { useEffect, useRef, useState } from 'react';
 import { Floating } from '../Popover/Floating.web';
 import { tooltipTiming, type TooltipProps } from './Tooltip.shared';
@@ -19,7 +21,7 @@ export function Tooltip({ label, children, side = 'top', testID }: TooltipProps)
   };
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  return (
+  return withStyles('Popover', floatingCss,
     <span
       ref={anchor}
       className="ds-tooltip-anchor"

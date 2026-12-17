@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { breadcrumbsCss } from './Breadcrumbs.css';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronIcon } from '../Icon/ChevronIcon.web';
 import { visibleCrumbs, type BreadcrumbsProps, type Crumb } from './Breadcrumbs.shared';
@@ -40,7 +42,7 @@ export function Breadcrumbs({ items, maxItems = 4, testID }: BreadcrumbsProps) {
     );
   };
 
-  return (
+  return withStyles('Breadcrumbs', breadcrumbsCss,
     <nav aria-label="Breadcrumb" data-testid={testID}>
       <ol className="ds-breadcrumbs__list">
         {shown.map((item, position) => {

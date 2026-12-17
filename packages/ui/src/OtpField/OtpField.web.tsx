@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { otpCss } from './OtpField.css';
 import { useId, useImperativeHandle, useRef, useState } from 'react';
 import { useShakeOnError } from '../motion/useShakeOnError';
 import { FieldShell } from '../TextField/FieldShell.web';
@@ -30,7 +32,7 @@ export function OtpField({
   useImperativeHandle(ref, () => ({ focus: () => inputRef.current?.focus() }), []);
   const [shaking, shakeDone] = useShakeOnError(error);
 
-  return (
+  return withStyles('OtpField', otpCss,
     <FieldShell
       inputId={id}
       messageId={messageId}

@@ -1,0 +1,52 @@
+name: Verify Moksha UI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      STORYBOOK_DISABLE_TELEMETRY: '1'
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run typecheck:demo
+      - run: npm run test:ci
+      - run: npm run test:bundles
+      - name: Check native production exports
+        working-directory: apps/native-demo
+        run: |
+          ../../node_modules/.bin/expo export --platform android --platform ios --no-bytecode --source-maps --max-workers 2 --output-dir dist
+          node ../../scripts/check-metro.mjs dist
+      - run: npm run build:site
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Test mobile layouts and interrupted payments
+        run: |
+          python -m pip install playwright==1.62.0
+          if command -v google-chrome >/dev/null; then
+            export CHROMIUM_PATH="$(command -v google-chrome)"
+          else
+            python -m playwright install --with-deps chromium
+          fi
+          python scripts/check-site.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: moksha-preview
+          path: apps/docs/dist
+          if-no-files-found: error

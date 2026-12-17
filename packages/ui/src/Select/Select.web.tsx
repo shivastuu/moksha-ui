@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { selectCss } from './Select.css';
 import { useId } from 'react';
 import { ChevronIcon } from '../Icon/ChevronIcon.web';
 import { useShakeOnError } from '../motion/useShakeOnError';
@@ -13,7 +15,7 @@ export function Select({ label, options, value, defaultValue = '', onValueChange
   const [shaking, shakeDone] = useShakeOnError(error);
   const id = useId();
   const message = error ?? helperText;
-  return (
+  return withStyles('Select', selectCss,
     <FieldShell inputId={id} messageId={`${id}-message`} label={label} required={required} message={message} invalid={!!error} disabled={disabled}>
       <div className={`ds-field__control ds-field__control--outline ds-select${shaking ? ' ds-field__control--shake' : ''}`} onAnimationEnd={(event) => event.animationName === 'ds-shake' && shakeDone()}>
         <select

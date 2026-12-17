@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { tabsCss } from './Tabs.css';
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { nextIndex } from '../SegmentedControl/SegmentedControl.shared';
 import { useControllableState } from '../utils/useControllableState';
@@ -39,7 +41,7 @@ export function Tabs({ items, value, defaultValue, onValueChange, accessibilityL
     tabs.current[next]?.focus();
   };
 
-  return (
+  return withStyles('Tabs', tabsCss,
     <div className="ds-tabs" data-testid={testID}>
       <div className="ds-tabs__list" role="tablist" aria-label={accessibilityLabel} onKeyDown={onKeyDown}>
         {items.map((item, position) => (

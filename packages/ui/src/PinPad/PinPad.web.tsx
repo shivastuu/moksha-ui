@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { pinPadCss } from './PinPad.css';
 import { useId, type KeyboardEvent } from 'react';
 import { useShakeOnError } from '../motion/useShakeOnError';
 import { useControllableState } from '../utils/useControllableState';
@@ -37,7 +39,7 @@ export function PinPad({ label, length = 4, value, defaultValue = '', onValueCha
     }
   };
 
-  return (
+  return withStyles('PinPad', pinPadCss,
     <div className={`ds-pin${error ? ' ds-pin--invalid' : ''}`} role="group" aria-labelledby={id} onKeyDown={onKeyDown} data-testid={testID}>
       <p id={id} className="ds-pin__label">
         {label}

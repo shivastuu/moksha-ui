@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { sparklineCss } from './Sparkline.css';
 import { useId } from 'react';
 import { useTheme } from '../theme/context';
 import { sparkColor, sparkPad, sparkPath, sparkPoints, type SparklineProps } from './Sparkline.shared';
@@ -15,7 +17,7 @@ export function Sparkline({ data, accessibilityLabel, width = 120, height = 36, 
   const line = sparkPath(points);
   const color = sparkColor(colors, data, tone, upIsGood);
   const [lastX, lastY] = points[points.length - 1]!;
-  return (
+  return withStyles('Sparkline', sparklineCss,
     <svg className="ds-sparkline" role="img" aria-label={accessibilityLabel} width={width} height={height} viewBox={`0 0 ${width} ${height}`} data-testid={testID}>
       <defs>
         <linearGradient id={`${id}-fill`} x1="0" y1="0" x2="0" y2="1">

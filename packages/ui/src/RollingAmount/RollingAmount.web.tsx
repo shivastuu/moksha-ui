@@ -1,28 +1,29 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { rollingAmountCss } from './RollingAmount.css';
 import type { CSSProperties } from 'react';
-import { amountText, hiddenRow, reelDigits, reels, spokenAmount, type RollingAmountProps } from './RollingAmount.shared';
+import { amountText, hiddenRow, reels, type RollingAmountProps } from './RollingAmount.shared';
 
 /** An amount whose digits roll into place like a mechanical counter, and roll away into dots to hide the balance */
 export function RollingAmount(props: RollingAmountProps) {
-  const { value, currency = '₹', decimals = 2, hidden, size = 'lg', rollOnMount = true, testID } = props;
-  const { sign, grouped } = amountText(value, decimals);
+  const { hidden, size = 'lg', rollOnMount = true, testID } = props;
+  const { prefix, suffix, grouped, spoken, digits, decimal, reelDigits } = amountText(props);
 
-  return (
+  return withStyles('RollingAmount', rollingAmountCss,
     <span
       className={`ds-amount ds-amount--${size}`}
       data-hidden={hidden || undefined}
       data-roll={rollOnMount || undefined}
       data-testid={testID}
     >
-      <span className="ds-visually-hidden">{spokenAmount(props)}</span>
-      <span className="ds-amount__visual" aria-hidden="true">
+      <span className="ds-visually-hidden">{spoken}</span>
+      <span dir="ltr" className="ds-amount__visual" aria-hidden="true">
         <span className="ds-amount__currency">
-          {sign}
-          {currency}
+          {prefix}
         </span>
         <span className="ds-amount__digits">
-          {reels(grouped).map(({ char, place, digit, fraction }) =>
+          {reels(grouped, decimal, digits).map(({ char, place, digit, fraction }) =>
             digit === null ? (
               <span key={place} className={fraction ? 'ds-amount__mark ds-amount__fraction' : 'ds-amount__mark'}>
                 {char}
@@ -41,6 +42,7 @@ export function RollingAmount(props: RollingAmountProps) {
             )
           )}
         </span>
+        {suffix && <span className="ds-amount__currency">{suffix}</span>}
       </span>
     </span>
   );

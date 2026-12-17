@@ -1,10 +1,12 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { snackbarCss } from './Snackbar.css';
 import { Motion } from '../motion/Motion.web';
 import { createSnackbarProvider, type SnackbarViewProps } from './Snackbar.shared';
 
 function SnackbarView({ snackbar, onAction, onPause, onResume }: SnackbarViewProps) {
-  return (
+  return withStyles('Snackbar', snackbarCss,
     // The live region stays in the page, so screen readers announce each new message
     <div className="ds-snackbar-region" role="status" aria-live="polite">
       {snackbar && (

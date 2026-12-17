@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { textCss } from './Text.css';
 import type { CSSProperties } from 'react';
 import type { TextProps } from './Text.shared';
 
@@ -13,7 +15,7 @@ export function Text({ children, variant = 'body', tone, weight, align, numberOf
     textAlign: align,
     WebkitLineClamp: numberOfLines,
   } as CSSProperties;
-  return (
+  return withStyles('Text', textCss,
     <Element className={className} style={style} data-testid={testID}>
       {children}
     </Element>

@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { radioGroupCss } from './RadioGroup.css';
 import { useId } from 'react';
 import { useControllableState } from '../utils/useControllableState';
 import type { RadioGroupProps } from './RadioGroup.shared';
@@ -8,7 +10,7 @@ import type { RadioGroupProps } from './RadioGroup.shared';
 export function RadioGroup({ label, options, value, defaultValue = '', onValueChange, disabled, name, testID }: RadioGroupProps) {
   const [selected, setSelected] = useControllableState(value, defaultValue, onValueChange);
   const id = useId();
-  return (
+  return withStyles('RadioGroup', radioGroupCss,
     <fieldset className="ds-radio-group" disabled={disabled} data-testid={testID}>
       <legend className="ds-radio-group__legend">{label}</legend>
       {options.map((option) => (

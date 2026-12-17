@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { fieldCss } from './TextField.css';
 import type { ReactNode } from 'react';
 
 export interface FieldShellProps {
@@ -32,7 +34,7 @@ export function FieldShell({
     .filter(Boolean)
     .join(' ');
 
-  return (
+  return withStyles('TextField', fieldCss,
     <div className={className}>
       <label htmlFor={inputId} className={hideLabel ? 'ds-field__label ds-visually-hidden' : 'ds-field__label'}>
         {label}

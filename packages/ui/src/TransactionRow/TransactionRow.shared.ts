@@ -1,14 +1,17 @@
 import type { ReactNode } from 'react';
 import { ensureContrast, type SemanticColors } from '@moksha-ui/tokens';
 import { formatAmount } from '../inputs/format';
+import { formatMoney, type MoneyOptions } from '../inputs/money';
 import type { TagTone } from '../Tag/Tag.shared';
 
 export type TransactionStatus = 'completed' | 'pending' | 'failed';
 
-export interface TransactionRowProps {
+export interface TransactionRowProps extends MoneyOptions {
+  accessibilityLabel?: string;
+  statusLabel?: string;
   /** Who was paid or who paid you, like "Swiggy" */
   name: string;
-  /** In rupees, without a sign; `direction` gives the sign */
+  /** In major currency units, without a sign; `direction` gives the sign */
   amount: number;
   direction: 'debit' | 'credit';
   /** Already formatted, like "Today, 1:24 pm" */
@@ -24,13 +27,20 @@ export interface TransactionRowProps {
 }
 
 /** "+ ₹ 1,02,400.00" or "− ₹ 486.00", with a true minus sign and no-break spaces so it never splits */
-export function transactionAmount({ amount, direction }: Pick<TransactionRowProps, 'amount' | 'direction'>) {
+export function transactionAmount(props: Pick<TransactionRowProps, 'amount' | 'direction'> & MoneyOptions) {
+  const { amount, direction } = props;
+  if (props.locale || props.currencyCode || props.decimals !== undefined) {
+    return (direction === 'credit' ? '+ ' : '− ') + formatMoney(Math.abs(amount), props);
+  }
   return `${direction === 'credit' ? '+' : '−'} ₹ ${formatAmount(Math.abs(amount).toFixed(2))}`;
 }
 
 /** The row as one sentence: "Paid ₹486.00 to Swiggy, Today, 1:24 pm" */
-export function transactionLabel({ name, amount, direction, time, status = 'completed' }: TransactionRowProps) {
-  const money = `₹${formatAmount(Math.abs(amount).toFixed(2))}`;
+export function transactionLabel(props: TransactionRowProps) {
+  if (props.accessibilityLabel) return props.accessibilityLabel;
+  const { name, amount, direction, time, status = 'completed' } = props;
+  const money = props.locale || props.currencyCode || props.decimals !== undefined
+    ? formatMoney(Math.abs(amount), props) : `₹${formatAmount(Math.abs(amount).toFixed(2))}`;
   const party = direction === 'credit' ? `${money} from ${name}` : `${money} to ${name}`;
   const lead = { completed: direction === 'credit' ? 'Received' : 'Paid', pending: 'Pending:', failed: 'Failed:' }[status];
   return `${lead} ${party}, ${time}`;

@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { listCss } from './ListItem.css';
 import { useId } from 'react';
 import { ChevronIcon } from '../Icon/ChevronIcon.web';
 import { isTextValue, type ListItemProps } from './ListItem.shared';
@@ -35,14 +37,14 @@ export function ListItem({ title, description, leading, trailing, onPress, disab
   );
 
   if (!onPress) {
-    return (
+    return withStyles('ListItem', listCss,
       <div className="ds-list-item" data-testid={testID}>
         {body}
       </div>
     );
   }
   // Named by the title and value ("Language, English"); the description is announced separately
-  return (
+  return withStyles('ListItem', listCss,
     <button
       type="button"
       className="ds-list-item ds-press"

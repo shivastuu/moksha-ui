@@ -1,8 +1,10 @@
+import { withStyles } from '../theme/withStyles.web';
+import { statCardCss } from './StatCard.css';
 import { trendArrows, trendTone, trendWords, type StatCardProps } from './StatCard.shared';
 
 /** A key figure with its change, like "Spent this month ₹ 42,180 ↑ 12.4% vs last month" */
 export function StatCard({ label, value, change, trend = 'flat', upIsGood = true, caption, testID }: StatCardProps) {
-  return (
+  return withStyles('StatCard', statCardCss,
     <div className="ds-stat-card" data-testid={testID}>
       <span className="ds-stat-card__label">{label}</span>
       <span className="ds-stat-card__fit">

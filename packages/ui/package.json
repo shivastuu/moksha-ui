@@ -30,6 +30,366 @@
       "react-native": "./lib/module/index.native.js",
       "default": "./lib/module/index.js"
     },
+    "./ThemeProvider": {
+      "types": "./lib/typescript/src/theme/ThemeProvider.web.d.ts",
+      "react-native": "./lib/module/theme/ThemeProvider.native.js",
+      "default": "./lib/module/theme/ThemeProvider.web.js"
+    },
+    "./Button": {
+      "types": "./lib/typescript/src/Button/Button.web.d.ts",
+      "react-native": "./lib/module/Button/Button.native.js",
+      "default": "./lib/module/Button/Button.web.js"
+    },
+    "./Surface": {
+      "types": "./lib/typescript/src/Surface/Surface.web.d.ts",
+      "react-native": "./lib/module/Surface/Surface.native.js",
+      "default": "./lib/module/Surface/Surface.web.js"
+    },
+    "./TextField": {
+      "types": "./lib/typescript/src/TextField/TextField.web.d.ts",
+      "react-native": "./lib/module/TextField/TextField.native.js",
+      "default": "./lib/module/TextField/TextField.web.js"
+    },
+    "./AccountNumberField": {
+      "types": "./lib/typescript/src/inputs/fields.web.d.ts",
+      "react-native": "./lib/module/inputs/fields.native.js",
+      "default": "./lib/module/inputs/fields.web.js"
+    },
+    "./AmountField": {
+      "types": "./lib/typescript/src/inputs/fields.web.d.ts",
+      "react-native": "./lib/module/inputs/fields.native.js",
+      "default": "./lib/module/inputs/fields.web.js"
+    },
+    "./PhoneField": {
+      "types": "./lib/typescript/src/inputs/fields.web.d.ts",
+      "react-native": "./lib/module/inputs/fields.native.js",
+      "default": "./lib/module/inputs/fields.web.js"
+    },
+    "./SearchField": {
+      "types": "./lib/typescript/src/inputs/fields.web.d.ts",
+      "react-native": "./lib/module/inputs/fields.native.js",
+      "default": "./lib/module/inputs/fields.web.js"
+    },
+    "./OtpField": {
+      "types": "./lib/typescript/src/OtpField/OtpField.web.d.ts",
+      "react-native": "./lib/module/OtpField/OtpField.native.js",
+      "default": "./lib/module/OtpField/OtpField.web.js"
+    },
+    "./Motion": {
+      "types": "./lib/typescript/src/motion/Motion.web.d.ts",
+      "react-native": "./lib/module/motion/Motion.native.js",
+      "default": "./lib/module/motion/Motion.web.js"
+    },
+    "./Stagger": {
+      "types": "./lib/typescript/src/motion/Motion.web.d.ts",
+      "react-native": "./lib/module/motion/Motion.native.js",
+      "default": "./lib/module/motion/Motion.web.js"
+    },
+    "./useReducedMotion": {
+      "types": "./lib/typescript/src/motion/useReducedMotion.web.d.ts",
+      "react-native": "./lib/module/motion/useReducedMotion.native.js",
+      "default": "./lib/module/motion/useReducedMotion.web.js"
+    },
+    "./AutoForm": {
+      "types": "./lib/typescript/src/AutoForm/AutoForm.web.d.ts",
+      "react-native": "./lib/module/AutoForm/AutoForm.native.js",
+      "default": "./lib/module/AutoForm/AutoForm.web.js"
+    },
+    "./Banner": {
+      "types": "./lib/typescript/src/Banner/Banner.web.d.ts",
+      "react-native": "./lib/module/Banner/Banner.native.js",
+      "default": "./lib/module/Banner/Banner.web.js"
+    },
+    "./PromoBanner": {
+      "types": "./lib/typescript/src/PromoBanner/PromoBanner.web.d.ts",
+      "react-native": "./lib/module/PromoBanner/PromoBanner.native.js",
+      "default": "./lib/module/PromoBanner/PromoBanner.web.js"
+    },
+    "./BankCard": {
+      "types": "./lib/typescript/src/BankCard/BankCard.web.d.ts",
+      "react-native": "./lib/module/BankCard/BankCard.native.js",
+      "default": "./lib/module/BankCard/BankCard.web.js"
+    },
+    "./IconButton": {
+      "types": "./lib/typescript/src/IconButton/IconButton.web.d.ts",
+      "react-native": "./lib/module/IconButton/IconButton.native.js",
+      "default": "./lib/module/IconButton/IconButton.web.js"
+    },
+    "./Text": {
+      "types": "./lib/typescript/src/Text/Text.web.d.ts",
+      "react-native": "./lib/module/Text/Text.native.js",
+      "default": "./lib/module/Text/Text.web.js"
+    },
+    "./Stack": {
+      "types": "./lib/typescript/src/Stack/Stack.web.d.ts",
+      "react-native": "./lib/module/Stack/Stack.native.js",
+      "default": "./lib/module/Stack/Stack.web.js"
+    },
+    "./Divider": {
+      "types": "./lib/typescript/src/Divider/Divider.web.d.ts",
+      "react-native": "./lib/module/Divider/Divider.native.js",
+      "default": "./lib/module/Divider/Divider.web.js"
+    },
+    "./Spinner": {
+      "types": "./lib/typescript/src/Spinner/Spinner.web.d.ts",
+      "react-native": "./lib/module/Spinner/Spinner.native.js",
+      "default": "./lib/module/Spinner/Spinner.web.js"
+    },
+    "./Skeleton": {
+      "types": "./lib/typescript/src/Skeleton/Skeleton.web.d.ts",
+      "react-native": "./lib/module/Skeleton/Skeleton.native.js",
+      "default": "./lib/module/Skeleton/Skeleton.web.js"
+    },
+    "./Badge": {
+      "types": "./lib/typescript/src/Badge/Badge.web.d.ts",
+      "react-native": "./lib/module/Badge/Badge.native.js",
+      "default": "./lib/module/Badge/Badge.web.js"
+    },
+    "./Tag": {
+      "types": "./lib/typescript/src/Tag/Tag.web.d.ts",
+      "react-native": "./lib/module/Tag/Tag.native.js",
+      "default": "./lib/module/Tag/Tag.web.js"
+    },
+    "./Chip": {
+      "types": "./lib/typescript/src/Chip/Chip.web.d.ts",
+      "react-native": "./lib/module/Chip/Chip.native.js",
+      "default": "./lib/module/Chip/Chip.web.js"
+    },
+    "./Avatar": {
+      "types": "./lib/typescript/src/Avatar/Avatar.web.d.ts",
+      "react-native": "./lib/module/Avatar/Avatar.native.js",
+      "default": "./lib/module/Avatar/Avatar.web.js"
+    },
+    "./AvatarGroup": {
+      "types": "./lib/typescript/src/Avatar/Avatar.web.d.ts",
+      "react-native": "./lib/module/Avatar/Avatar.native.js",
+      "default": "./lib/module/Avatar/Avatar.web.js"
+    },
+    "./ProgressBar": {
+      "types": "./lib/typescript/src/ProgressBar/ProgressBar.web.d.ts",
+      "react-native": "./lib/module/ProgressBar/ProgressBar.native.js",
+      "default": "./lib/module/ProgressBar/ProgressBar.web.js"
+    },
+    "./ProgressRing": {
+      "types": "./lib/typescript/src/ProgressRing/ProgressRing.web.d.ts",
+      "react-native": "./lib/module/ProgressRing/ProgressRing.native.js",
+      "default": "./lib/module/ProgressRing/ProgressRing.web.js"
+    },
+    "./Link": {
+      "types": "./lib/typescript/src/Link/Link.web.d.ts",
+      "react-native": "./lib/module/Link/Link.native.js",
+      "default": "./lib/module/Link/Link.web.js"
+    },
+    "./Switch": {
+      "types": "./lib/typescript/src/Switch/Switch.web.d.ts",
+      "react-native": "./lib/module/Switch/Switch.native.js",
+      "default": "./lib/module/Switch/Switch.web.js"
+    },
+    "./Checkbox": {
+      "types": "./lib/typescript/src/Checkbox/Checkbox.web.d.ts",
+      "react-native": "./lib/module/Checkbox/Checkbox.native.js",
+      "default": "./lib/module/Checkbox/Checkbox.web.js"
+    },
+    "./RadioGroup": {
+      "types": "./lib/typescript/src/RadioGroup/RadioGroup.web.d.ts",
+      "react-native": "./lib/module/RadioGroup/RadioGroup.native.js",
+      "default": "./lib/module/RadioGroup/RadioGroup.web.js"
+    },
+    "./SegmentedControl": {
+      "types": "./lib/typescript/src/SegmentedControl/SegmentedControl.web.d.ts",
+      "react-native": "./lib/module/SegmentedControl/SegmentedControl.native.js",
+      "default": "./lib/module/SegmentedControl/SegmentedControl.web.js"
+    },
+    "./Tabs": {
+      "types": "./lib/typescript/src/Tabs/Tabs.web.d.ts",
+      "react-native": "./lib/module/Tabs/Tabs.native.js",
+      "default": "./lib/module/Tabs/Tabs.web.js"
+    },
+    "./ListItem": {
+      "types": "./lib/typescript/src/ListItem/ListItem.web.d.ts",
+      "react-native": "./lib/module/ListItem/ListItem.native.js",
+      "default": "./lib/module/ListItem/ListItem.web.js"
+    },
+    "./ListGroup": {
+      "types": "./lib/typescript/src/ListGroup/ListGroup.web.d.ts",
+      "react-native": "./lib/module/ListGroup/ListGroup.native.js",
+      "default": "./lib/module/ListGroup/ListGroup.web.js"
+    },
+    "./Accordion": {
+      "types": "./lib/typescript/src/Accordion/Accordion.web.d.ts",
+      "react-native": "./lib/module/Accordion/Accordion.native.js",
+      "default": "./lib/module/Accordion/Accordion.web.js"
+    },
+    "./DetailRow": {
+      "types": "./lib/typescript/src/DetailRow/DetailRow.web.d.ts",
+      "react-native": "./lib/module/DetailRow/DetailRow.native.js",
+      "default": "./lib/module/DetailRow/DetailRow.web.js"
+    },
+    "./StatCard": {
+      "types": "./lib/typescript/src/StatCard/StatCard.web.d.ts",
+      "react-native": "./lib/module/StatCard/StatCard.native.js",
+      "default": "./lib/module/StatCard/StatCard.web.js"
+    },
+    "./EmptyState": {
+      "types": "./lib/typescript/src/EmptyState/EmptyState.web.d.ts",
+      "react-native": "./lib/module/EmptyState/EmptyState.native.js",
+      "default": "./lib/module/EmptyState/EmptyState.web.js"
+    },
+    "./TransactionRow": {
+      "types": "./lib/typescript/src/TransactionRow/TransactionRow.web.d.ts",
+      "react-native": "./lib/module/TransactionRow/TransactionRow.native.js",
+      "default": "./lib/module/TransactionRow/TransactionRow.web.js"
+    },
+    "./StepIndicator": {
+      "types": "./lib/typescript/src/StepIndicator/StepIndicator.web.d.ts",
+      "react-native": "./lib/module/StepIndicator/StepIndicator.native.js",
+      "default": "./lib/module/StepIndicator/StepIndicator.web.js"
+    },
+    "./Timeline": {
+      "types": "./lib/typescript/src/Timeline/Timeline.web.d.ts",
+      "react-native": "./lib/module/Timeline/Timeline.native.js",
+      "default": "./lib/module/Timeline/Timeline.web.js"
+    },
+    "./ResendTimer": {
+      "types": "./lib/typescript/src/ResendTimer/ResendTimer.web.d.ts",
+      "react-native": "./lib/module/ResendTimer/ResendTimer.native.js",
+      "default": "./lib/module/ResendTimer/ResendTimer.web.js"
+    },
+    "./CopyField": {
+      "types": "./lib/typescript/src/CopyField/CopyField.web.d.ts",
+      "react-native": "./lib/module/CopyField/CopyField.native.js",
+      "default": "./lib/module/CopyField/CopyField.web.js"
+    },
+    "./SuccessCheck": {
+      "types": "./lib/typescript/src/SuccessCheck/SuccessCheck.web.d.ts",
+      "react-native": "./lib/module/SuccessCheck/SuccessCheck.native.js",
+      "default": "./lib/module/SuccessCheck/SuccessCheck.web.js"
+    },
+    "./PinPad": {
+      "types": "./lib/typescript/src/PinPad/PinPad.web.d.ts",
+      "react-native": "./lib/module/PinPad/PinPad.native.js",
+      "default": "./lib/module/PinPad/PinPad.web.js"
+    },
+    "./NumberStepper": {
+      "types": "./lib/typescript/src/NumberStepper/NumberStepper.web.d.ts",
+      "react-native": "./lib/module/NumberStepper/NumberStepper.native.js",
+      "default": "./lib/module/NumberStepper/NumberStepper.web.js"
+    },
+    "./TextArea": {
+      "types": "./lib/typescript/src/TextArea/TextArea.web.d.ts",
+      "react-native": "./lib/module/TextArea/TextArea.native.js",
+      "default": "./lib/module/TextArea/TextArea.web.js"
+    },
+    "./Pagination": {
+      "types": "./lib/typescript/src/Pagination/Pagination.web.d.ts",
+      "react-native": "./lib/module/Pagination/Pagination.native.js",
+      "default": "./lib/module/Pagination/Pagination.web.js"
+    },
+    "./Breadcrumbs": {
+      "types": "./lib/typescript/src/Breadcrumbs/Breadcrumbs.web.d.ts",
+      "react-native": "./lib/module/Breadcrumbs/Breadcrumbs.native.js",
+      "default": "./lib/module/Breadcrumbs/Breadcrumbs.web.js"
+    },
+    "./AppBar": {
+      "types": "./lib/typescript/src/AppBar/AppBar.web.d.ts",
+      "react-native": "./lib/module/AppBar/AppBar.native.js",
+      "default": "./lib/module/AppBar/AppBar.web.js"
+    },
+    "./TabBar": {
+      "types": "./lib/typescript/src/TabBar/TabBar.web.d.ts",
+      "react-native": "./lib/module/TabBar/TabBar.native.js",
+      "default": "./lib/module/TabBar/TabBar.web.js"
+    },
+    "./Slider": {
+      "types": "./lib/typescript/src/Slider/Slider.web.d.ts",
+      "react-native": "./lib/module/Slider/Slider.native.js",
+      "default": "./lib/module/Slider/Slider.web.js"
+    },
+    "./SlideToConfirm": {
+      "types": "./lib/typescript/src/SlideToConfirm/SlideToConfirm.web.d.ts",
+      "react-native": "./lib/module/SlideToConfirm/SlideToConfirm.native.js",
+      "default": "./lib/module/SlideToConfirm/SlideToConfirm.web.js"
+    },
+    "./Sparkline": {
+      "types": "./lib/typescript/src/Sparkline/Sparkline.web.d.ts",
+      "react-native": "./lib/module/Sparkline/Sparkline.native.js",
+      "default": "./lib/module/Sparkline/Sparkline.web.js"
+    },
+    "./Receipt": {
+      "types": "./lib/typescript/src/Receipt/Receipt.web.d.ts",
+      "react-native": "./lib/module/Receipt/Receipt.native.js",
+      "default": "./lib/module/Receipt/Receipt.web.js"
+    },
+    "./Popover": {
+      "types": "./lib/typescript/src/Popover/Popover.web.d.ts",
+      "react-native": "./lib/module/Popover/Popover.native.js",
+      "default": "./lib/module/Popover/Popover.web.js"
+    },
+    "./Menu": {
+      "types": "./lib/typescript/src/Menu/Menu.web.d.ts",
+      "react-native": "./lib/module/Menu/Menu.native.js",
+      "default": "./lib/module/Menu/Menu.web.js"
+    },
+    "./Tooltip": {
+      "types": "./lib/typescript/src/Tooltip/Tooltip.web.d.ts",
+      "react-native": "./lib/module/Tooltip/Tooltip.native.js",
+      "default": "./lib/module/Tooltip/Tooltip.web.js"
+    },
+    "./Select": {
+      "types": "./lib/typescript/src/Select/Select.web.d.ts",
+      "react-native": "./lib/module/Select/Select.native.js",
+      "default": "./lib/module/Select/Select.web.js"
+    },
+    "./Sidebar": {
+      "types": "./lib/typescript/src/Sidebar/Sidebar.web.d.ts",
+      "react-native": "./lib/module/Sidebar/Sidebar.native.js",
+      "default": "./lib/module/Sidebar/Sidebar.web.js"
+    },
+    "./CardStack": {
+      "types": "./lib/typescript/src/CardStack/CardStack.web.d.ts",
+      "react-native": "./lib/module/CardStack/CardStack.native.js",
+      "default": "./lib/module/CardStack/CardStack.web.js"
+    },
+    "./DatePicker": {
+      "types": "./lib/typescript/src/DatePicker/DatePicker.web.d.ts",
+      "react-native": "./lib/module/DatePicker/DatePicker.native.js",
+      "default": "./lib/module/DatePicker/DatePicker.web.js"
+    },
+    "./FileUpload": {
+      "types": "./lib/typescript/src/FileUpload/FileUpload.web.d.ts",
+      "react-native": "./lib/module/FileUpload/FileUpload.native.js",
+      "default": "./lib/module/FileUpload/FileUpload.web.js"
+    },
+    "./RollingAmount": {
+      "types": "./lib/typescript/src/RollingAmount/RollingAmount.web.d.ts",
+      "react-native": "./lib/module/RollingAmount/RollingAmount.native.js",
+      "default": "./lib/module/RollingAmount/RollingAmount.web.js"
+    },
+    "./BottomSheet": {
+      "types": "./lib/typescript/src/Dialog/Dialog.web.d.ts",
+      "react-native": "./lib/module/Dialog/Dialog.native.js",
+      "default": "./lib/module/Dialog/Dialog.web.js"
+    },
+    "./Dialog": {
+      "types": "./lib/typescript/src/Dialog/Dialog.web.d.ts",
+      "react-native": "./lib/module/Dialog/Dialog.native.js",
+      "default": "./lib/module/Dialog/Dialog.web.js"
+    },
+    "./Drawer": {
+      "types": "./lib/typescript/src/Dialog/Dialog.web.d.ts",
+      "react-native": "./lib/module/Dialog/Dialog.native.js",
+      "default": "./lib/module/Dialog/Dialog.web.js"
+    },
+    "./SnackbarProvider": {
+      "types": "./lib/typescript/src/Snackbar/Snackbar.web.d.ts",
+      "react-native": "./lib/module/Snackbar/Snackbar.native.js",
+      "default": "./lib/module/Snackbar/Snackbar.web.js"
+    },
+    "./theme": {
+      "types": "./lib/typescript/src/theme/index.d.ts",
+      "react-native": "./lib/module/theme/index.native.js",
+      "default": "./lib/module/theme/index.js"
+    },
     "./prism": {
       "types": "./lib/typescript/src/prism/index.d.ts",
       "default": "./lib/module/prism/index.js"
@@ -42,9 +402,10 @@
     "!**/*.test.*"
   ],
   "scripts": {
-    "build": "bob build",
+    "build": "bob build && node scripts/esm-metadata.mjs",
     "test": "vitest run && jest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:ci": "vitest run --maxWorkers=4 && jest --runInBand"
   },
   "dependencies": {
     "@moksha-ui/tokens": "^0.1.0"

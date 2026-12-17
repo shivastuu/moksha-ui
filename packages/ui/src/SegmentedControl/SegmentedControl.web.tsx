@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { segmentedCss } from './SegmentedControl.css';
 import { useRef, type KeyboardEvent } from 'react';
 import { useControllableState } from '../utils/useControllableState';
 import { nextIndex, type SegmentedControlProps } from './SegmentedControl.shared';
@@ -20,7 +22,7 @@ export function SegmentedControl({ options, value, defaultValue, onValueChange, 
     buttons.current[next]?.focus();
   };
 
-  return (
+  return withStyles('SegmentedControl', segmentedCss,
     <div
       className="ds-segmented"
       role="radiogroup"

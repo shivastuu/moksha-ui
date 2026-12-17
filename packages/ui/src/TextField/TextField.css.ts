@@ -9,7 +9,6 @@ const sizes = ['md', 'lg']
   .join('');
 
 export const fieldCss = `
-.ds-visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .ds-field{display:flex;flex-direction:column;min-width:0;font-family:var(--ds-font-sans);color:var(--ds-color-text)}
 .ds-field__label{margin-bottom:var(--ds-field-label-gap);font-size:var(--ds-field-label-font-size);line-height:var(--ds-field-label-line-height);font-weight:var(--ds-field-label-font-weight)}
 .ds-field__control{display:flex;align-items:center;gap:var(--ds-field-gap);box-sizing:border-box;border:var(--ds-field-border-width) solid var(--ds-color-border);border-radius:var(--ds-field-radius);background:var(--ds-color-background);box-shadow:var(--ds-shadow-sm);transition:border-color var(--ds-spring-snappy-duration) var(--ds-spring-snappy),box-shadow var(--ds-spring-snappy-duration) var(--ds-spring-snappy)}

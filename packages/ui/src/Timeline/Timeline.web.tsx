@@ -1,3 +1,5 @@
+import { withStyles } from '../theme/withStyles.web';
+import { timelineCss } from './Timeline.css';
 import { CheckIcon } from '../Icon/CheckIcon.web';
 import { timelineWords, type TimelineProps } from './Timeline.shared';
 
@@ -9,7 +11,7 @@ const Cross = () => (
 
 /** A payment's journey, step by step: done, in progress (pulsing), next or failed */
 export function Timeline({ items, testID }: TimelineProps) {
-  return (
+  return withStyles('Timeline', timelineCss,
     <ol className="ds-timeline" data-testid={testID}>
       {items.map((item, index) => (
         <li key={index} className="ds-timeline__item" data-status={item.status} aria-current={item.status === 'current' ? 'step' : undefined}>

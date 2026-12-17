@@ -1,3 +1,5 @@
+import { withStyles } from '../theme/withStyles.web';
+import { receiptCss } from './Receipt.css';
 import { DetailRow } from '../DetailRow/DetailRow.web';
 import { RollingAmount } from '../RollingAmount/RollingAmount.web';
 import { Spinner } from '../Spinner/Spinner.web';
@@ -11,9 +13,9 @@ const Cross = () => (
 );
 
 /** A payment receipt like a torn ticket: the status, the amount rolling in, a tear line, then the details */
-export function Receipt({ status, amount, title, subtitle, details, actions, testID }: ReceiptProps) {
-  const words = receiptStatusWords[status];
-  return (
+export function Receipt({ status, amount, locale, currencyCode, decimals, statusLabel, title, subtitle, details, actions, testID }: ReceiptProps) {
+  const words = statusLabel ?? receiptStatusWords[status];
+  return withStyles('Receipt', receiptCss,
     <section className="ds-receipt" aria-label={words} data-testid={testID}>
       <div className="ds-receipt__card">
         <div className="ds-receipt__top">
@@ -24,7 +26,7 @@ export function Receipt({ status, amount, title, subtitle, details, actions, tes
               {status === 'pending' ? <Spinner size="md" tone="current" label={words} /> : <Cross />}
             </span>
           )}
-          <RollingAmount value={amount} size="xl" />
+          <RollingAmount locale={locale} currencyCode={currencyCode} decimals={decimals} value={amount} size="xl" />
           <p className="ds-receipt__title">{title}</p>
           {subtitle && <p className="ds-receipt__subtitle">{subtitle}</p>}
         </div>

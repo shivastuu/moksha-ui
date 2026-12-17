@@ -35,6 +35,7 @@ export function TextField({
   allowPaste = true,
   format = identity,
   parse = identity,
+  parseEdit,
   onFocus,
   onBlur,
   onSubmitEditing,
@@ -93,7 +94,7 @@ export function TextField({
       <TextInput
         ref={inputRef}
         value={format(raw)}
-        onChangeText={(next) => setRaw(clampRaw(next, parse, maxLength))}
+        onChangeText={(next) => setRaw(parseEdit ? parseEdit(next, format(raw)) : clampRaw(next, parse, maxLength))}
         placeholder={placeholder}
         placeholderTextColor={colors.textMuted}
         editable={editable}
@@ -125,7 +126,7 @@ export function TextField({
           accessibilityRole="button"
           accessibilityLabel={`Clear ${label}`}
           hitSlop={field.gap}
-          onPress={() => setRaw('')}
+          onPress={() => setRaw(parseEdit ? parseEdit('', format(raw)) : '')}
         >
           <Text style={[text, { color: colors.textMuted }]}>×</Text>
         </Pressable>

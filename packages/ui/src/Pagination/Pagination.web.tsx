@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { paginationCss } from './Pagination.css';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronIcon } from '../Icon/ChevronIcon.web';
 import { useControllableState } from '../utils/useControllableState';
@@ -26,7 +28,7 @@ export function Pagination({ page, defaultPage = 1, onPageChange, pageCount, acc
     return null;
   }
   const go = (next: number) => next !== current && setCurrent(next);
-  return (
+  return withStyles('Pagination', paginationCss,
     <nav ref={nav} className="ds-pagination" aria-label={accessibilityLabel} data-testid={testID}>
       <ul className="ds-pagination__list">
         <li>

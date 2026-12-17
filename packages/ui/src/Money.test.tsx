@@ -72,6 +72,20 @@ describe('SlideToConfirm (web)', () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
+  it.each(['pointerCancel', 'lostPointerCapture'] as const)('never confirms on %s, including a late release', (end) => {
+    const onConfirm = vi.fn();
+    const { container } = render(<SlideToConfirm label="Pay" onConfirm={onConfirm} />);
+    const knob = container.querySelector('.ds-slide__knob')!;
+    const start = { clientX: 0, pointerId: 1 };
+    const finish = { clientX: 235, pointerId: 1 };
+    fireEvent.pointerDown(knob, start);
+    fireEvent.pointerMove(knob, finish);
+    fireEvent[end](knob, finish);
+    fireEvent.pointerUp(knob, finish);
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(screen.getByRole('button').style.getPropertyValue('--ds-slide-offset')).toBe('0px');
+  });
+
   it('springs back and stays ready when onConfirm rejects', async () => {
     const onConfirm = vi.fn().mockRejectedValue(new Error('declined'));
     render(<SlideToConfirm label="Slide to pay" onConfirm={onConfirm} />);

@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { textAreaCss } from './TextArea.css';
 import { useId, type CSSProperties } from 'react';
 import { useShakeOnError } from '../motion/useShakeOnError';
 import { FieldShell } from '../TextField/FieldShell.web';
@@ -29,7 +31,7 @@ export function TextArea({
   const message = error ?? helperText;
   const described = [message && `${id}-message`, maxLength !== undefined && `${id}-count`].filter(Boolean).join(' ');
 
-  return (
+  return withStyles('TextArea', textAreaCss,
     <FieldShell inputId={id} messageId={`${id}-message`} label={label} hideLabel={hideLabel} required={required} message={message} invalid={!!error} disabled={disabled}>
       <div
         className={`ds-field__control ds-field__control--outline ds-textarea${shaking ? ' ds-field__control--shake' : ''}`}
