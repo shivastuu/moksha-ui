@@ -3,7 +3,7 @@ import { Button } from '../Button/Button.native';
 import { surfaceColors } from '../Surface/Surface.shared';
 import { useTheme } from '../theme/context';
 import { textStyleFor } from '../theme/textStyle';
-import { controlColors } from '../utils/controls';
+import { selectedFill } from '../utils/controls';
 import { medallion, type EmptyStateProps } from './EmptyState.shared';
 
 /** What to show when there is nothing yet: an icon medallion, a title, a hint and one next step */
@@ -27,7 +27,7 @@ export function EmptyState({ title, description, icon, action, testID }: EmptySt
               alignItems: 'center',
               justifyContent: 'center',
               borderRadius: medallion.size / 2,
-              backgroundColor: controlColors(colors).selectedFill,
+              backgroundColor: selectedFill(colors),
               boxShadow: `0px 0px 0px 1px ${edge}, ${shadows.sm}`,
             }}
           >

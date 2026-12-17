@@ -2,7 +2,7 @@ import { Animated, Pressable, Text, View } from 'react-native';
 import { usePop } from '../motion/nativeMotion.native';
 import { useTheme } from '../theme/context';
 import { textStyleFor } from '../theme/textStyle';
-import { controlColors } from '../utils/controls';
+import { controlColors, selectedFill } from '../utils/controls';
 import { useControllableState } from '../utils/useControllableState';
 import type { RadioGroupProps, RadioOption } from './RadioGroup.shared';
 
@@ -41,7 +41,7 @@ export function RadioGroup({ label, options, value, defaultValue = '', onValueCh
           borderRadius: radius.lg,
           borderWidth: borderWidth.thin,
           borderColor: checked ? colors.primary : colors.border,
-          backgroundColor: checked ? controlColors(colors).selectedFill : colors.background,
+          backgroundColor: checked ? selectedFill(colors) : colors.background,
           boxShadow: shadows.sm,
           opacity: off ? opacity.disabled : 1,
         }}

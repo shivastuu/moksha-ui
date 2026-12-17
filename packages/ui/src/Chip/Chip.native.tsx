@@ -3,7 +3,7 @@ import { usePop } from '../motion/nativeMotion.native';
 import { Press } from '../motion/Press.native';
 import { useTheme } from '../theme/context';
 import { fontFor } from '../theme/textStyle';
-import { controlColors } from '../utils/controls';
+import { selectedFill } from '../utils/controls';
 import { chipColors, type ChipProps } from './Chip.shared';
 
 /** A check mark drawn as the corner of a rotated box, popping in */
@@ -36,7 +36,7 @@ export function Chip({ label, selected = false, onSelectedChange, icon, disabled
     <Press
       object
       ink={color}
-      fill={selected ? controlColors(colors).selectedFill : colors.background}
+      fill={selected ? selectedFill(colors) : colors.background}
       outerStyle={{ alignSelf: 'flex-start' }}
       testID={testID}
       accessibilityRole="button"
