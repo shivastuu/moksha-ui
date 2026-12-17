@@ -26,6 +26,8 @@ export const motionCss = pressCss + `
 .ds-motion--fade-down{animation-name:ds-fade-down}
 .ds-motion--scale-in{animation-name:ds-scale-in}
 .ds-motion--slide-up{animation-name:ds-slide-up}
+.ds-visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@keyframes ds-spin{to{transform:rotate(360deg)}}
 @keyframes ds-fade{from{opacity:0}}
 @keyframes ds-fade-up{from{opacity:0;transform:translateY(var(--ds-motion-distance-md))}}
 @keyframes ds-fade-down{from{opacity:0;transform:translateY(calc(var(--ds-motion-distance-md) * -1))}}

@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { dialogCss } from './Dialog.css';
 import { useEffect, useId, useRef } from 'react';
 import type { BottomSheetProps, DialogProps, DrawerProps } from './Dialog.shared';
 
@@ -33,7 +35,7 @@ export function Dialog({
     }
   }, [open]);
 
-  return (
+  return withStyles('Dialog', dialogCss,
     <dialog
       ref={ref}
       className={`ds-dialog ds-dialog--${presentation}${presentation === 'drawer' ? ` ds-dialog--drawer-${side}` : ''}`}

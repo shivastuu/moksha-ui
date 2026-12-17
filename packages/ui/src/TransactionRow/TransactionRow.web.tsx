@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { transactionCss } from './TransactionRow.css';
 import { Avatar } from '../Avatar/Avatar.web';
 import { ListItem } from '../ListItem/ListItem.web';
 import { Tag } from '../Tag/Tag.web';
@@ -9,7 +11,7 @@ import { statusTags, transactionAmount, transactionLabel, type TransactionRowPro
 export function TransactionRow(props: TransactionRowProps) {
   const { name, direction, time, method, status = 'completed', leading, onPress, testID } = props;
   const tag = status === 'completed' ? undefined : statusTags[status];
-  return (
+  return withStyles('TransactionRow', transactionCss,
     <ListItem
       title={name}
       description={method ? `${method} · ${time}` : time}
@@ -19,7 +21,7 @@ export function TransactionRow(props: TransactionRowProps) {
           <span className="ds-transaction__amount">{transactionAmount(props)}</span>
           {tag && (
             <Tag tone={tag.tone} size="sm">
-              {tag.label}
+              {props.statusLabel ?? tag.label}
             </Tag>
           )}
         </span>

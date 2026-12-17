@@ -3,7 +3,7 @@ import { Animated, Text, View, type TextStyle } from 'react-native';
 import { useReducedMotion } from '../motion/useReducedMotion.native';
 import { useTheme } from '../theme/context';
 import { fontFor } from '../theme/textStyle';
-import { amountText, hiddenRow, reelDigits, reels, spokenAmount, type RollingAmountProps } from './RollingAmount.shared';
+import { amountText, hiddenRow, reels, type RollingAmountProps } from './RollingAmount.shared';
 
 const fontSizes = { md: 'xl', lg: '2xl', xl: '3xl', hero: '3xl' } as const;
 /** Decimals and the currency sign are drawn at this size, like most banking apps */
@@ -12,13 +12,14 @@ const small = 0.56;
 interface ReelProps {
   /** The digit, or the dot row when hidden */
   row: number;
+  reelDigits: string[];
   place: number;
   height: number;
   roll: boolean;
   textStyle: TextStyle;
 }
 
-function Reel({ row, place, height, roll, textStyle }: ReelProps) {
+function Reel({ reelDigits, row, place, height, roll, textStyle }: ReelProps) {
   const { motion } = useTheme();
   const reduced = useReducedMotion();
   const position = useRef(new Animated.Value(roll ? 0 : row)).current;
@@ -52,11 +53,11 @@ function Reel({ row, place, height, roll, textStyle }: ReelProps) {
 
 /** An amount whose digits roll into place like a mechanical counter, and roll away into dots to hide the balance */
 export function RollingAmount(props: RollingAmountProps) {
-  const { value, currency = '₹', decimals = 2, hidden, size = 'lg', rollOnMount = true, testID } = props;
+  const { hidden, size = 'lg', rollOnMount = true, testID } = props;
   const theme = useTheme();
   const { colors, typography } = theme;
   const fontSize = typography.fontSize[fontSizes[size]] * (size === 'hero' ? 1.5 : 1);
-  const { sign, grouped } = amountText(value, decimals);
+  const { prefix, suffix, grouped, spoken, digits, decimal, reelDigits } = amountText(props);
   const styleAt = (scale: number): TextStyle => ({
     color: colors.text,
     fontSize: fontSize * scale,
@@ -69,12 +70,11 @@ export function RollingAmount(props: RollingAmountProps) {
   const heightAt = (scale: number) => Math.round(fontSize * scale * 1.15);
 
   return (
-    <View testID={testID} accessible accessibilityRole="text" accessibilityLabel={spokenAmount(props)} style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+    <View testID={testID} accessible accessibilityRole="text" accessibilityLabel={spoken} style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
       <Text style={[styleAt(small), { alignSelf: 'flex-start', marginTop: 0.14 * fontSize, marginRight: 0.12 * fontSize, ...fontFor(theme, 'medium') }]}>
-        {sign}
-        {currency}
+        {prefix}
       </Text>
-      {reels(grouped).map(({ char, place, digit, fraction }) => {
+      {reels(grouped, decimal, digits).map(({ char, place, digit, fraction }) => {
         const scale = fraction ? small : 1;
         const height = heightAt(scale);
         const textStyle = styleAt(scale);
@@ -85,10 +85,11 @@ export function RollingAmount(props: RollingAmountProps) {
           </Text>
         ) : (
           <View key={place} style={offset}>
-            <Reel row={hidden ? hiddenRow : digit} place={place} height={height} roll={rollOnMount} textStyle={textStyle} />
+            <Reel reelDigits={reelDigits} row={hidden ? hiddenRow : digit} place={place} height={height} roll={rollOnMount} textStyle={textStyle} />
           </View>
         );
       })}
+      {suffix ? <Text style={styleAt(small)}>{suffix}</Text> : null}
     </View>
   );
 }

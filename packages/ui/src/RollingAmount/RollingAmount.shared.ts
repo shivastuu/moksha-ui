@@ -1,13 +1,12 @@
-import { formatAmount } from '../inputs/format';
+import { formatMoney, numberProfile, type MoneyOptions } from '../inputs/money';
 
 export type RollingAmountSize = 'md' | 'lg' | 'xl' | 'hero';
 
-export interface RollingAmountProps {
+export interface RollingAmountProps extends MoneyOptions {
+  hiddenLabel?: string;
   value: number;
   /** @default '₹' */
   currency?: string;
-  /** Decimal places shown @default 2 */
-  decimals?: number;
   /** Rolls every digit away into a dot, for a "hide balance" toggle. Screen readers hear "Balance hidden" */
   hidden?: boolean;
   /** md, lg, xl map to the xl, 2xl and 3xl font sizes; hero is 1.5 times 3xl, for the main balance @default 'lg' */
@@ -17,31 +16,32 @@ export interface RollingAmountProps {
   testID?: string;
 }
 
-/** A reel: the ten digits, then the dot a hidden digit rolls to */
-export const reelDigits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '•'];
-
 export const hiddenRow = 10;
 
-/** "-24580.5" → { sign: '-', grouped: "24,580.50" } with Indian grouping */
-export function amountText(value: number, decimals: number) {
-  return { sign: value < 0 ? '-' : '', grouped: formatAmount(Math.abs(value).toFixed(decimals)) };
+export function amountText(props: RollingAmountProps) {
+  const { digits, decimal } = numberProfile(props.locale);
+  const text = formatMoney(props.value, props);
+  const chars = Array.from(text);
+  const start = chars.findIndex(c => digits.includes(c));
+  const end = chars.length - [...chars].reverse().findIndex(c => digits.includes(c));
+  const grouped = chars.slice(start, end).join('');
+  // Keep the original arbitrary prefix API when an app overrides the currency symbol.
+  const prefix = props.currency === undefined ? chars.slice(0, start).join('') : (props.value < 0 ? '-' : '') + props.currency;
+  const suffix = props.currency === undefined ? chars.slice(end).join('') : '';
+  const spoken = props.hidden ? props.hiddenLabel ?? 'Balance hidden' : prefix + grouped + suffix;
+  return { prefix, suffix, grouped, spoken, digits, decimal, reelDigits: [...digits, '•'] };
 }
-
-export const spokenAmount = ({ value, currency = '₹', decimals = 2, hidden }: RollingAmountProps) => {
-  const { sign, grouped } = amountText(value, decimals);
-  return hidden ? 'Balance hidden' : `${sign}${currency}${grouped}`;
-};
 
 /**
  * Each character with a key counted from the right, so a digit keeps its reel when the number
  * grows or shrinks (the units reel stays the units reel from 9,999 to 10,000)
  */
-export const reels = (grouped: string) => {
-  const dot = grouped.indexOf('.');
+export const reels = (grouped: string, decimal: string, digits: string[]) => {
+  const dot = Array.from(grouped).indexOf(decimal);
   return [...grouped].map((char, index, all) => ({
     char,
     place: all.length - 1 - index,
-    digit: /\d/.test(char) ? Number(char) : null,
+    digit: digits.includes(char) ? digits.indexOf(char) : null,
     /** Decimals are drawn smaller, like most banking apps */
     fraction: dot !== -1 && index >= dot,
   }));

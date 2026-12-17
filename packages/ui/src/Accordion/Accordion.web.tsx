@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { accordionCss } from './Accordion.css';
 import { useId } from 'react';
 import { ChevronIcon } from '../Icon/ChevronIcon.web';
 import { useControllableState } from '../utils/useControllableState';
@@ -9,7 +11,7 @@ import { toggle, type AccordionProps } from './Accordion.shared';
 export function Accordion({ items, multiple = false, value, defaultValue = [], onValueChange, headingLevel = 3, testID }: AccordionProps) {
   const [open, setOpen] = useControllableState(value, defaultValue, onValueChange);
   const id = useId();
-  return (
+  return withStyles('Accordion', accordionCss,
     <div className="ds-accordion" data-testid={testID}>
       {items.map((item, index) => {
         const expanded = open.includes(item.value);

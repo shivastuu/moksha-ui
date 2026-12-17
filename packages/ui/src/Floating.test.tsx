@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Drawer, Menu, Popover, Tooltip } from './index';
 import { nextEnabled } from './Menu/Menu.shared';
-import { componentCss } from './theme/css';
+import { componentCss } from './theme/allStyles';
 import { placeFloating } from './utils/floating';
 
 const showPopover = vi.fn();

@@ -21,12 +21,12 @@ function Cross({ color }: { color: string }) {
 }
 
 /** A payment receipt like a torn ticket: the status, the amount rolling in, a tear line, then the details */
-export function Receipt({ status, amount, title, subtitle, details, actions, testID }: ReceiptProps) {
+export function Receipt({ status, amount, locale, currencyCode, decimals, statusLabel, title, subtitle, details, actions, testID }: ReceiptProps) {
   const theme = useTheme();
   const { colors, motion, space, radius, shadows } = theme;
   const breath = useBreathe(status === 'pending');
   const edge = surfaceColors(colors).edge;
-  const words = receiptStatusWords[status];
+  const words = statusLabel ?? receiptStatusWords[status];
   const pending = softTones(colors).warning;
   const failed = solidTones(colors).danger;
   const notch = (side: 'left' | 'right') => (
@@ -71,7 +71,7 @@ export function Receipt({ status, amount, title, subtitle, details, actions, tes
             </Animated.View>
           )}
           <View style={{ marginTop: space.sm }}>
-            <RollingAmount value={amount} size="xl" />
+            <RollingAmount locale={locale} currencyCode={currencyCode} decimals={decimals} value={amount} size="xl" />
           </View>
           <Text style={[textStyleFor(theme, 'body'), fontFor(theme, 'medium'), { marginTop: space.xs, color: colors.text, textAlign: 'center' }]}>{title}</Text>
           {subtitle ? <Text style={[textStyleFor(theme, 'bodySmall'), { color: colors.textMuted, textAlign: 'center' }]}>{subtitle}</Text> : null}

@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { copyFieldCss } from './CopyField.css';
 import { useRef } from 'react';
 import { CheckIcon } from '../Icon/CheckIcon.web';
 import { CopyIcon } from '../Icon/CopyIcon.web';
@@ -19,7 +21,7 @@ export function CopyField({ label, value, onCopy = systemClipboard, testID }: Co
     }
   };
 
-  return (
+  return withStyles('CopyField', copyFieldCss,
     <div className="ds-copy" data-testid={testID}>
       <span className="ds-copy__text">
         <span className="ds-copy__label">{label}</span>

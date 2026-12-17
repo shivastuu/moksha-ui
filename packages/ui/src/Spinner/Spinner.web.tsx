@@ -1,11 +1,13 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { spinnerCss } from './Spinner.css';
 import { spinnerSizes, type SpinnerProps } from './Spinner.shared';
 
 /** An arc that spins on a faint track. Keeps spinning (slower) with reduced motion, since it shows work in progress */
 export function Spinner({ size = 'md', tone = 'primary', label = 'Loading', testID }: SpinnerProps) {
   const pixels = spinnerSizes[size];
-  return (
+  return withStyles('Spinner', spinnerCss,
     <span
       className={`ds-loader ds-loader--${tone}`}
       role="progressbar"

@@ -2,7 +2,8 @@
 
 import { useContext, useMemo } from 'react';
 import { ThemeContext } from './context';
-import { componentCss, themeCss, themeId } from './css';
+import { motionCss } from '../motion/motion.css';
+import { themeCss, themeId } from './css';
 import { buildTheme, type ThemeProviderProps } from './theme';
 
 export function ThemeProvider({ theme, colorScheme = 'light', children }: ThemeProviderProps) {
@@ -15,7 +16,7 @@ export function ThemeProvider({ theme, colorScheme = 'light', children }: ThemeP
   return (
     <ThemeContext.Provider value={value}>
       <style href="shivastu-ui" precedence="default">
-        {componentCss}
+        {motionCss}
       </style>
       <style href={`shivastu-ui-theme-${id}`} precedence="default">
         {css}

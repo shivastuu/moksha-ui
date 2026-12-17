@@ -1,9 +1,11 @@
+import { withStyles } from '../theme/withStyles.web';
+import { successCss } from './SuccessCheck.css';
 import type { CSSProperties } from 'react';
 import type { SuccessCheckProps } from './SuccessCheck.shared';
 
 /** A green disc that springs in, a check that draws itself, and a ring that fades out. Plays once on mount */
 export function SuccessCheck({ size = 72, accessibilityLabel = 'Success', testID }: SuccessCheckProps) {
-  return (
+  return withStyles('SuccessCheck', successCss,
     <span className="ds-success" role="img" aria-label={accessibilityLabel} data-testid={testID} style={{ '--ds-success-size': `${size}px` } as CSSProperties}>
       <span className="ds-success__ring" />
       <span className="ds-success__disc" />

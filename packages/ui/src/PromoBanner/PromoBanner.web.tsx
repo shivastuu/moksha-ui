@@ -1,10 +1,12 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { promoCss } from './PromoBanner.css';
 import type { PromoBannerProps } from './PromoBanner.shared';
 
 /** A card for offers and announcements, on the brand gradient */
 export function PromoBanner({ eyebrow, title, description, action, onDismiss, art, testID }: PromoBannerProps) {
-  return (
+  return withStyles('PromoBanner', promoCss,
     <div className="ds-promo" data-testid={testID}>
       {eyebrow && <span className="ds-promo__eyebrow">{eyebrow}</span>}
       <p className="ds-promo__title">{title}</p>

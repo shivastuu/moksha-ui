@@ -1,12 +1,14 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { cardStackCss } from './CardStack.css';
 import { useControllableState } from '../utils/useControllableState';
 import { depthOf, stackLook, stackStep, type CardStackProps } from './CardStack.shared';
 
 /** Cards stacked like a wallet: the ones behind peek out above, and a tap on one springs it to the front */
 export function CardStack({ cards, index, defaultIndex = 0, onIndexChange, accessibilityLabel = 'Your cards', testID }: CardStackProps) {
   const [front, setFront] = useControllableState(index, defaultIndex, onIndexChange);
-  return (
+  return withStyles('CardStack', cardStackCss,
     <div data-testid={testID}>
       <ul className="ds-card-stack" aria-label={accessibilityLabel} style={{ paddingTop: (cards.length - 1) * stackStep.lift }}>
         {cards.map((item, position) => {

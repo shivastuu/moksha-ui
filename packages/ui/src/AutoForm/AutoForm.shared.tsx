@@ -4,11 +4,12 @@ import { useRef, useState, type ComponentType, type ReactNode } from 'react';
 import type { ButtonProps } from '../Button/Button.shared';
 import type { AccountNumberFieldProps, AmountFieldProps, PhoneFieldProps } from '../inputs/fields.shared';
 import { formatAmount, isValidAccountNumber, isValidIndianMobile } from '../inputs/format';
+import { isValidAmount, moneySettings } from '../inputs/money';
 import type { OtpFieldProps } from '../OtpField/OtpField.shared';
 import type { FieldHandle, TextFieldProps } from '../TextField/TextField.shared';
 
 /** Props AutoForm sets on every field itself */
-type Wired = 'value' | 'defaultValue' | 'onChangeText' | 'error' | 'ref' | 'onSubmitEditing' | 'returnKeyType';
+type Wired = 'onInvalidInputChange' | 'value' | 'defaultValue' | 'onChangeText' | 'error' | 'ref' | 'onSubmitEditing' | 'returnKeyType';
 
 interface Rules {
   /** Key of this field in the submitted values */
@@ -51,18 +52,22 @@ function typeError(field: AutoFormField, value: string) {
   switch (field.type) {
     case 'email':
       return emailPattern.test(value) ? undefined : 'Enter a valid email address';
-    case 'phone':
-      // ponytail: only +91 numbers are checked; other countries need libphonenumber-sized rules
-      return (field.countryCode ?? '+91') !== '+91' || isValidIndianMobile(value)
-        ? undefined
-        : 'Enter a valid 10-digit mobile number';
+    case 'phone': {
+      const code = field.countryCode ?? '+91';
+      const valid = /^\+[1-9]\d{0,2}$/.test(code) && /^\d+$/.test(value) && value.length + code.length <= 16
+        && (field.nationalLength === undefined ? value.length >= 4 : value.length === field.nationalLength);
+      if (code === '+91' && !isValidIndianMobile(value)) return 'Enter a valid 10-digit mobile number';
+      return valid ? undefined : 'Enter a valid phone number';
+    }
     case 'amount': {
-      const currency = field.currency ?? '₹';
+      const { symbol, decimals, locale } = moneySettings(field);
+      if (!isValidAmount(value, decimals)) return field.invalidInputMessage ?? 'Enter a valid amount';
+      const currency = field.currency ?? symbol;
       if (field.min !== undefined && Number(value) < field.min) {
-        return `Minimum amount is ${currency} ${formatAmount(String(field.min))}`;
+        return `Minimum amount is ${currency} ${formatAmount(String(field.min), locale)}`;
       }
       if (field.max !== undefined && Number(value) > field.max) {
-        return `Maximum amount is ${currency} ${formatAmount(String(field.max))}`;
+        return `Maximum amount is ${currency} ${formatAmount(String(field.max), locale)}`;
       }
       return undefined;
     }
@@ -70,7 +75,7 @@ function typeError(field: AutoFormField, value: string) {
       return isValidAccountNumber(value) ? undefined : 'Enter a valid account number';
     case 'otp': {
       const length = field.length ?? 6;
-      return value.length === length ? undefined : `Enter the ${length}-digit code`;
+      return /^\d+$/.test(value) && value.length === length ? undefined : `Enter the ${length}-digit code`;
     }
   }
   return undefined;
@@ -156,6 +161,7 @@ export function createAutoForm(ui: PlatformComponents) {
     const [submitted, setSubmitted] = useState(false);
     const [serverErrors, setServerErrors] = useState<Record<string, string | undefined>>({});
     const [submitting, setSubmitting] = useState(false);
+    const invalid = useRef(new Set<string>());
     const busy = useRef(false);
     const handles = useRef<Record<string, FieldHandle | null>>({});
 
@@ -179,6 +185,11 @@ export function createAutoForm(ui: PlatformComponents) {
         return;
       }
       setSubmitted(true);
+      const invalidField = fields.find(field => invalid.current.has(field.name));
+      if (invalidField) {
+        handles.current[invalidField.name]?.focus();
+        return;
+      }
       if (focusFirst(errors)) {
         return;
       }
@@ -211,6 +222,12 @@ export function createAutoForm(ui: PlatformComponents) {
               key={name}
               {...presets[type]}
               {...props}
+              {...(type === 'amount' || type === 'phone' ? {
+                onInvalidInputChange: (bad: boolean) => {
+                  if (bad) invalid.current.add(name);
+                  else invalid.current.delete(name);
+                },
+              } : {})}
               ref={(handle: FieldHandle | null) => {
                 handles.current[name] = handle;
               }}

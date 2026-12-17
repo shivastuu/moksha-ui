@@ -32,7 +32,7 @@ export function TransactionRow(props: TransactionRowProps) {
           </Text>
           {tag ? (
             <Tag tone={tag.tone} size="sm">
-              {tag.label}
+              {props.statusLabel ?? tag.label}
             </Tag>
           ) : null}
         </View>

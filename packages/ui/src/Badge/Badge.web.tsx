@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { badgeCss } from './Badge.css';
 import { badgeText, type BadgeProps } from './Badge.shared';
 
 /** A count or a dot, popping in each time it changes */
@@ -9,7 +11,7 @@ export function Badge(props: BadgeProps) {
   if (text === null) {
     return null;
   }
-  return (
+  return withStyles('Badge', badgeCss,
     // A new key on each change replays the pop
     <span
       key={text}

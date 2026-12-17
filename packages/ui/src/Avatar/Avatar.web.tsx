@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { avatarCss } from './Avatar.css';
 import { useState, type CSSProperties } from 'react';
 import { useTheme } from '../theme/context';
 import { avatarColors, avatarLabel, groupLabel, initials, type AvatarGroupProps, type AvatarProps } from './Avatar.shared';
@@ -9,7 +11,7 @@ function AvatarBase({ name, src, size = 'md', status, testID, hidden }: AvatarPr
   const [failed, setFailed] = useState(false);
   const look = avatarColors(name, colors);
   const showPhoto = src && !failed;
-  return (
+  return withStyles('Avatar', avatarCss,
     <span
       className={`ds-avatar ds-avatar--${size}`}
       role={hidden ? undefined : 'img'}
@@ -33,7 +35,7 @@ export function Avatar(props: AvatarProps) {
 export function AvatarGroup({ people, max = 4, size = 'md', testID }: AvatarGroupProps) {
   const shown = people.slice(0, max);
   const rest = people.length - shown.length;
-  return (
+  return withStyles('Avatar', avatarCss,
     <span className={`ds-avatar-group ds-avatar-group--${size}`} role="group" aria-label={groupLabel(people)} data-testid={testID}>
       {shown.map((person, index) => (
         <AvatarBase key={`${person.name}-${index}`} {...person} size={size} hidden />

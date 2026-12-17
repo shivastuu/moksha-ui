@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { fileUploadCss } from './FileUpload.css';
 import { useId, useRef, useState, type DragEvent } from 'react';
 import { useControllableState } from '../utils/useControllableState';
 import { addedMessage, addFiles, fileBadge, formatBytes, type FileUploadProps, type PickedFile } from './FileUpload.shared';
@@ -49,7 +51,7 @@ export function FileUpload({ label, accept, maxSize, multiple, value, defaultVal
     }
   };
 
-  return (
+  return withStyles('FileUpload', fileUploadCss,
     <div className="ds-upload" data-testid={testID}>
       <span id={`${id}-label`} className="ds-upload__label">
         {label}

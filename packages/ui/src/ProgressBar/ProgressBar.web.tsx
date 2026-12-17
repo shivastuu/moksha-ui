@@ -1,11 +1,13 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { progressBarCss } from './ProgressBar.css';
 import { progressFraction, type ProgressBarProps } from './ProgressBar.shared';
 
 /** A bar whose fill springs to its value, or breathes while the amount of work is unknown */
 export function ProgressBar({ value, max = 100, label, tone = 'primary', size = 'md', testID }: ProgressBarProps) {
   const fraction = progressFraction(value, max);
-  return (
+  return withStyles('ProgressBar', progressBarCss,
     <div
       className={`ds-progress ds-progress--${size} ds-progress--${tone}`}
       role="progressbar"

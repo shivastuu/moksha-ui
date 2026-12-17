@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { sidebarCss } from './Sidebar.css';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useControllableState } from '../utils/useControllableState';
 import { itemLabel, type SidebarProps } from './Sidebar.shared';
@@ -18,7 +20,7 @@ export function Sidebar({ sections, value, defaultValue, onValueChange, header, 
     setPill(row ? { top: row.offsetTop, height: row.offsetHeight } : undefined);
   }, [selected, sections]);
 
-  return (
+  return withStyles('Sidebar', sidebarCss,
     <nav className="ds-sidebar" aria-label={accessibilityLabel} data-testid={testID}>
       {header}
       <div className="ds-sidebar__body">

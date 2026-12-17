@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { bannerCss } from './Banner.css';
 import type { ReactNode } from 'react';
 import type { BannerProps, BannerTone } from './Banner.shared';
 
@@ -18,7 +20,7 @@ const Glyph = ({ children }: { children: ReactNode }) => (
 
 /** A message that stays on the page until it is dealt with, like a pending KYC or a failed payment */
 export function Banner({ tone = 'info', title, children, action, onDismiss, testID }: BannerProps) {
-  return (
+  return withStyles('Banner', bannerCss,
     <div className={`ds-banner ds-banner--${tone}`} role={tone === 'danger' ? 'alert' : 'status'} data-testid={testID}>
       <span className="ds-banner__icon">
         <Glyph>{glyphs[tone]}</Glyph>

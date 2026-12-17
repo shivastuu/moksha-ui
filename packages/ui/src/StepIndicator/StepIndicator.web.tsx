@@ -1,9 +1,11 @@
+import { withStyles } from '../theme/withStyles.web';
+import { stepsCss } from './StepIndicator.css';
 import { CheckIcon } from '../Icon/CheckIcon.web';
 import { stepState, type StepIndicatorProps } from './StepIndicator.shared';
 
 /** Numbered steps joined by a line that fills in as you go, like PAN → Aadhaar → Selfie → Done */
 export function StepIndicator({ steps, current, accessibilityLabel = 'Progress', testID }: StepIndicatorProps) {
-  return (
+  return withStyles('StepIndicator', stepsCss,
     <ol className="ds-steps" aria-label={accessibilityLabel} data-testid={testID} style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
       {steps.map((step, index) => {
         const state = stepState(index, current);

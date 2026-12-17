@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { floatingCss } from '../Popover/Popover.css';
 import { useRef, type KeyboardEvent } from 'react';
 import { Floating, focusAnchor } from '../Popover/Floating.web';
 import { nextEnabled, type MenuProps } from './Menu.shared';
@@ -24,7 +26,7 @@ export function Menu({ anchor, open, onClose, accessibilityLabel, items, side, a
     }
   };
 
-  return (
+  return withStyles('Popover', floatingCss,
     <Floating anchor={anchor} open={open} onClose={onClose} side={side} align={align} role="menu" label={accessibilityLabel} className="ds-menu" onKeyDown={onKeyDown} testID={testID}>
       {items.map((item, index) => (
         <button

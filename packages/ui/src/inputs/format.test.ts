@@ -33,9 +33,10 @@ describe('format helpers', () => {
   });
 
   it.each([
-    ['₹ 0012,34.567', '1234.56'],
+    ['₹ 1,234.56', '1234.56'],
+    ['₹ 0012,34.567', ''],
     ['.5', '0.5'],
-    ['1.2.3', '1.23'],
+    ['1.2.3', ''],
     ['000', '0'],
     ['abc', ''],
     ['10.', '10.'],
@@ -43,8 +44,8 @@ describe('format helpers', () => {
     expect(parseAmount(text)).toBe(expected);
   });
 
-  it('parses whole amounts when no decimals are allowed', () => {
-    expect(parseAmount('1234.56', 0)).toBe('1234');
+  it('rejects fractions when no decimals are allowed', () => {
+    expect(parseAmount('1234.56', 0)).toBe('');
   });
 
   it.each([

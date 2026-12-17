@@ -1,74 +1,18 @@
 import { springCurve, type ColorScheme, type ThemeDefinition } from '@moksha-ui/tokens';
-import { bankCardCss } from '../BankCard/BankCard.css';
-import { rollingAmountCss } from '../RollingAmount/RollingAmount.css';
 import { bankCardColors, bankCardFinishes } from '../BankCard/BankCard.shared';
 import { buttonDepth } from '../Button/Button.shared';
 import { fieldColors } from '../TextField/TextField.shared';
 import { dialogColors } from '../Dialog/Dialog.shared';
 import { surfaceColors } from '../Surface/Surface.shared';
-import { textCss } from '../Text/Text.css';
-import { dividerCss } from '../Divider/Divider.css';
-import { spinnerCss } from '../Spinner/Spinner.css';
-import { skeletonCss } from '../Skeleton/Skeleton.css';
 import { skeletonColors } from '../Skeleton/Skeleton.shared';
-import { badgeCss } from '../Badge/Badge.css';
-import { tagCss } from '../Tag/Tag.css';
-import { chipCss } from '../Chip/Chip.css';
 import { chipColors } from '../Chip/Chip.shared';
-import { avatarCss } from '../Avatar/Avatar.css';
-import { progressBarCss } from '../ProgressBar/ProgressBar.css';
 import { progressColors } from '../ProgressBar/ProgressBar.shared';
-import { progressRingCss } from '../ProgressRing/ProgressRing.css';
-import { linkCss } from '../Link/Link.css';
-import { switchCss } from '../Switch/Switch.css';
-import { checkboxCss } from '../Checkbox/Checkbox.css';
-import { radioGroupCss } from '../RadioGroup/RadioGroup.css';
-import { segmentedCss } from '../SegmentedControl/SegmentedControl.css';
-import { tabsCss } from '../Tabs/Tabs.css';
-import { listCss } from '../ListItem/ListItem.css';
-import { accordionCss } from '../Accordion/Accordion.css';
-import { detailRowCss } from '../DetailRow/DetailRow.css';
-import { statCardCss } from '../StatCard/StatCard.css';
-import { emptyStateCss } from '../EmptyState/EmptyState.css';
-import { transactionCss } from '../TransactionRow/TransactionRow.css';
 import { transactionColors } from '../TransactionRow/TransactionRow.shared';
-import { stepsCss } from '../StepIndicator/StepIndicator.css';
-import { timelineCss } from '../Timeline/Timeline.css';
-import { resendCss } from '../ResendTimer/ResendTimer.css';
-import { copyFieldCss } from '../CopyField/CopyField.css';
-import { successCss } from '../SuccessCheck/SuccessCheck.css';
-import { pinPadCss } from '../PinPad/PinPad.css';
-import { stepperCss } from '../NumberStepper/NumberStepper.css';
-import { textAreaCss } from '../TextArea/TextArea.css';
-import { paginationCss } from '../Pagination/Pagination.css';
-import { breadcrumbsCss } from '../Breadcrumbs/Breadcrumbs.css';
-import { appBarCss } from '../AppBar/AppBar.css';
-import { tabBarCss } from '../TabBar/TabBar.css';
-import { sliderCss } from '../Slider/Slider.css';
-import { slideCss } from '../SlideToConfirm/SlideToConfirm.css';
-import { sparklineCss } from '../Sparkline/Sparkline.css';
-import { receiptCss } from '../Receipt/Receipt.css';
-import { floatingCss } from '../Popover/Popover.css';
-import { selectCss } from '../Select/Select.css';
-import { sidebarCss } from '../Sidebar/Sidebar.css';
-import { cardStackCss } from '../CardStack/CardStack.css';
-import { datePickerCss } from '../DatePicker/DatePicker.css';
-import { fileUploadCss } from '../FileUpload/FileUpload.css';
 import { controlColors } from '../utils/controls';
 import { softTones, solidTones, textTones } from '../utils/tones';
 import { snackbarColors } from '../Snackbar/Snackbar.shared';
-import { iconButtonCss } from '../IconButton/IconButton.css';
-import { buttonCss } from '../Button/Button.css';
-import { fieldCss } from '../TextField/TextField.css';
-import { otpCss } from '../OtpField/OtpField.css';
-import { surfaceCss } from '../Surface/Surface.css';
-import { motionCss } from '../motion/motion.css';
-import { bannerCss } from '../Banner/Banner.css';
 import { bannerColors, bannerTones } from '../Banner/Banner.shared';
-import { promoCss } from '../PromoBanner/PromoBanner.css';
 import { promoColors } from '../PromoBanner/PromoBanner.shared';
-import { dialogCss } from '../Dialog/Dialog.css';
-import { snackbarCss } from '../Snackbar/Snackbar.css';
 
 const kebab = (name: string) => name.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`);
 
@@ -168,7 +112,3 @@ export function themeCss(definition: ThemeDefinition, id: string) {
 
   return `[data-ds-theme="${id}"]{${shared}}${scheme('light')}${scheme('dark')}`;
 }
-
-/** Component styles. They only read CSS variables, so they are the same for every theme */
-export const componentCss =
-  motionCss + buttonCss + surfaceCss + fieldCss + otpCss + bannerCss + promoCss + dialogCss + snackbarCss + bankCardCss + rollingAmountCss + iconButtonCss + textCss + dividerCss + spinnerCss + skeletonCss + badgeCss + tagCss + chipCss + avatarCss + progressBarCss + progressRingCss + linkCss + switchCss + checkboxCss + radioGroupCss + segmentedCss + tabsCss + listCss + accordionCss + detailRowCss + statCardCss + emptyStateCss + transactionCss + stepsCss + timelineCss + resendCss + copyFieldCss + successCss + pinPadCss + stepperCss + textAreaCss + paginationCss + breadcrumbsCss + appBarCss + tabBarCss + sliderCss + slideCss + sparklineCss + receiptCss + floatingCss + selectCss + sidebarCss + cardStackCss + datePickerCss + fileUploadCss;

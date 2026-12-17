@@ -1,10 +1,12 @@
+import type { MoneyOptions } from '../inputs/money';
 import type { ReactNode } from 'react';
 
 export type ReceiptStatus = 'success' | 'pending' | 'failed';
 
-export interface ReceiptProps {
+export interface ReceiptProps extends MoneyOptions {
+  statusLabel?: string;
   status: ReceiptStatus;
-  /** In rupees */
+  /** In major currency units */
   amount: number;
   /** Like "Paid to Swiggy" */
   title: string;

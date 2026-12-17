@@ -10,6 +10,7 @@
     "build": "npm run build -w @moksha-ui/tokens -w @moksha-ui/core",
     "test": "npm test -w @moksha-ui/tokens -w @moksha-ui/core",
     "typecheck": "npm run typecheck -w @moksha-ui/tokens -w @moksha-ui/core",
+    "test:bundles": "node scripts/component-exports.mjs --check && node scripts/check-bundles.mjs",
     "storybook": "npm run storybook -w docs",
     "native": "npm start -w native-demo"
   },
@@ -19,6 +20,7 @@
   "devDependencies": {
     "@types/node": "^22.10.0",
     "@types/react": "~19.3.0",
+    "esbuild": "^0.28.2",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",

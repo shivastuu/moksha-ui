@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { checkboxCss } from './Checkbox.css';
 import { useEffect, useId, useRef } from 'react';
 import { useControllableState } from '../utils/useControllableState';
 import type { CheckboxProps } from './Checkbox.shared';
@@ -17,7 +19,7 @@ export function Checkbox({ checked, defaultChecked = false, onCheckedChange, lab
     }
   }, [mixed]);
 
-  return (
+  return withStyles('Checkbox', checkboxCss,
     <label className="ds-control-row ds-checkbox-row" htmlFor={id} data-disabled={disabled || undefined}>
       <span className="ds-checkbox" data-state={mixed ? 'mixed' : on ? 'checked' : 'unchecked'}>
         <input

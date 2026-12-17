@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { progressRingCss } from './ProgressRing.css';
 import { useTheme } from '../theme/context';
 import { progressFraction } from '../ProgressBar/ProgressBar.shared';
 import type { ProgressRingProps } from './ProgressRing.shared';
@@ -12,7 +14,7 @@ export function ProgressRing({ value, max = 100, label, tone = 'primary', size, 
   const stroke = ((thickness ?? components.progress.ring.thickness) * 100) / diameter;
   const radius = 50 - stroke / 2;
   const fraction = progressFraction(value, max) ?? 0;
-  return (
+  return withStyles('ProgressRing', progressRingCss,
     <div
       className={`ds-ring ds-ring--${tone}`}
       role="progressbar"

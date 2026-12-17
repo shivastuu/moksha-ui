@@ -30,6 +30,5 @@ export const buttonCss = `
 @media (hover:hover){.ds-button--ghost:not(:disabled):hover{background:var(--ds-button-tint)}}
 ${sizes}
 .ds-spinner{width:1em;height:1em;box-sizing:border-box;border:var(--ds-border-width-thick) solid currentColor;border-right-color:transparent;border-radius:50%;animation:ds-spin .7s linear infinite}
-@keyframes ds-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.ds-button{transition:none}.ds-button:not(:disabled):active{transform:none}.ds-spinner{animation-duration:1.6s}.ds-button--primary[aria-busy=true]::after{animation:none}}
 `;

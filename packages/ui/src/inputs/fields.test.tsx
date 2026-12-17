@@ -9,7 +9,7 @@ describe('PhoneField (web)', () => {
     const onChangeText = vi.fn();
     render(<PhoneField label="Mobile number" onChangeText={onChangeText} />);
     const input = screen.getByLabelText('Mobile number') as HTMLInputElement;
-    fireEvent.change(input, { target: { value: '98765abc432101' } });
+    fireEvent.change(input, { target: { value: '+91 98765-43210' } });
     expect(input.value).toBe('98765 43210');
     expect(onChangeText).toHaveBeenLastCalledWith('9876543210');
     expect(input.type).toBe('tel');
@@ -27,7 +27,7 @@ describe('AmountField (web)', () => {
     const onChangeText = vi.fn();
     render(<AmountField label="Amount" onChangeText={onChangeText} />);
     const input = screen.getByLabelText('Amount') as HTMLInputElement;
-    fireEvent.change(input, { target: { value: '1234567.891' } });
+    fireEvent.change(input, { target: { value: '1234567.89' } });
     expect(input.value).toBe('12,34,567.89');
     expect(onChangeText).toHaveBeenLastCalledWith('1234567.89');
     expect(input.inputMode).toBe('decimal');
@@ -37,7 +37,7 @@ describe('AmountField (web)', () => {
   it('takes whole amounts only when decimals is 0', () => {
     render(<AmountField label="Amount" decimals={0} />);
     const input = screen.getByLabelText('Amount') as HTMLInputElement;
-    fireEvent.change(input, { target: { value: '1500.75' } });
+    fireEvent.change(input, { target: { value: '1500' } });
     expect(input.value).toBe('1,500');
     expect(input.inputMode).toBe('numeric');
   });

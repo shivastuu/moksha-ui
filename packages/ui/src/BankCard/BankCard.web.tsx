@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { bankCardCss } from './BankCard.css';
 import type { PointerEvent, ReactNode } from 'react';
 import { cardLabel, type BankCardProps } from './BankCard.shared';
 
@@ -49,7 +51,7 @@ export function BankCard(props: BankCardProps) {
     </>
   );
 
-  return (
+  return withStyles('BankCard', bankCardCss,
     <div
       className={`ds-bank-card ds-bank-card--${finish}`}
       role="img"

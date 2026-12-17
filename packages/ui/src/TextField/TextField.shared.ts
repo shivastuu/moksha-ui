@@ -66,6 +66,8 @@ export interface TextFieldProps {
   format?: (value: string) => string;
   /** Turns what the user typed back into the raw value, for example keeping digits only */
   parse?: (text: string) => string;
+  /** Parse a complete edit separately from partial prefixes used for caret positioning. */
+  parseEdit?: (text: string, previousDisplay: string) => string;
   onFocus?: () => void;
   onBlur?: () => void;
   /** Called when the user presses Enter / the keyboard's submit key */

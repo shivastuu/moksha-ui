@@ -1,12 +1,14 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { listCss } from '../ListItem/ListItem.css';
 import { Children, isValidElement, useId } from 'react';
 import type { ListGroupProps } from './ListGroup.shared';
 
 /** Rows on one raised card with inset dividers, under an optional title */
 export function ListGroup({ children, title, footer, testID }: ListGroupProps) {
   const id = useId();
-  return (
+  return withStyles('ListItem', listCss,
     <div className="ds-list-group" data-testid={testID}>
       {title && (
         <div id={id} className="ds-list-group__title">

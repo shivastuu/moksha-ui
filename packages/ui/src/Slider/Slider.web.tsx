@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { sliderCss } from './Slider.css';
 import { useId, type CSSProperties } from 'react';
 import { useControllableState } from '../utils/useControllableState';
 import { fractionOf, type SliderProps } from './Slider.shared';
@@ -8,7 +10,7 @@ import { fractionOf, type SliderProps } from './Slider.shared';
 export function Slider({ label, value, defaultValue, onValueChange, min = 0, max = 100, step = 1, format = String, disabled, testID }: SliderProps) {
   const [current, setCurrent] = useControllableState(value, defaultValue ?? min, onValueChange);
   const id = useId();
-  return (
+  return withStyles('Slider', sliderCss,
     <div className={`ds-slider${disabled ? ' ds-slider--disabled' : ''}`}>
       <div className="ds-slider__header">
         <label htmlFor={id} className="ds-slider__label">

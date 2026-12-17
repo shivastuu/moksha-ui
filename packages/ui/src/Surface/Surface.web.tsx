@@ -1,5 +1,7 @@
 'use client';
 
+import { withStyles } from '../theme/withStyles.web';
+import { surfaceCss } from './Surface.css';
 import type { CSSProperties } from 'react';
 import { resolveShadow, type SurfaceProps } from './Surface.shared';
 
@@ -27,7 +29,7 @@ export function Surface({
     '--ds-surface-blur': `var(--ds-glass-blur-${blur})`,
   } as CSSProperties;
 
-  return (
+  return withStyles('Surface', surfaceCss,
     <div className={`ds-surface ds-surface--${variant}`} style={style} data-testid={testID}>
       {children}
     </div>
