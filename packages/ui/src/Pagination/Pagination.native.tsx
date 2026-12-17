@@ -54,12 +54,12 @@ export function Pagination({ page, defaultPage = 1, onPageChange, pageCount, acc
     return null;
   }
   const go = (next: number) => next !== current && setCurrent(next);
-  const arrow = (direction: 'left' | 'right', disabled: boolean, target: number) => (
+  const arrow = (direction: 'start' | 'end', disabled: boolean, target: number) => (
     <Press
       object
       ink={colors.text}
       accessibilityRole="button"
-      accessibilityLabel={direction === 'left' ? 'Previous page' : 'Next page'}
+      accessibilityLabel={direction === 'start' ? 'Previous page' : 'Next page'}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={() => go(target)}
@@ -70,7 +70,7 @@ export function Pagination({ page, defaultPage = 1, onPageChange, pageCount, acc
   );
   return (
     <View testID={testID} accessibilityLabel={accessibilityLabel} onLayout={(event) => setWidth(event.nativeEvent.layout.width)} style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-      {arrow('left', current <= 1, current - 1)}
+      {arrow('start', current <= 1, current - 1)}
       {pageItems(current, pageCount, compact ? 0 : 1).map((item) =>
         typeof item === 'number' ? (
           <PageButton key={item} page={item} current={item === current} onPress={() => go(item)} />
@@ -80,7 +80,7 @@ export function Pagination({ page, defaultPage = 1, onPageChange, pageCount, acc
           </Text>
         )
       )}
-      {arrow('right', current >= pageCount, current + 1)}
+      {arrow('end', current >= pageCount, current + 1)}
     </View>
   );
 }

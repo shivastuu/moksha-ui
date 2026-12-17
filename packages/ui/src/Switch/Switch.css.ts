@@ -5,6 +5,7 @@ const travel = `calc(var(--ds-switch-width) - var(--ds-switch-thumb) - 2 * ${ins
 
 export const switchCss = `${rowCss}
 .ds-switch{position:relative;flex-shrink:0;width:var(--ds-switch-width);height:var(--ds-switch-height);padding:0;border:0;border-radius:var(--ds-radius-full);background:var(--ds-control-switch-off);cursor:pointer;transition:background-color var(--ds-spring-snappy-duration) var(--ds-spring-snappy)}
+.ds-switch:dir(rtl){transform:scaleX(-1)}
 .ds-switch[aria-checked=true]{background:var(--ds-control-switch-on)}
 .ds-switch:disabled{opacity:var(--ds-opacity-disabled);cursor:not-allowed}
 .ds-switch:focus-visible{outline:var(--ds-focus-ring-width) solid var(--ds-color-focus-ring);outline-offset:var(--ds-focus-ring-offset)}

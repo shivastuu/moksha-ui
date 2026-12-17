@@ -14,7 +14,7 @@ export function ListItem({ title, description, leading, trailing, onPress, disab
   const { colors, space, opacity } = theme;
   const separated = useContext(ListGroupContext);
   const value = isTextValue(trailing);
-  const row = { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingLeft: space.lg } as const;
+  const row = { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingStart: space.lg } as const;
   const body = (
     <>
       {leading != null ? <View>{leading}</View> : null}
@@ -26,7 +26,7 @@ export function ListItem({ title, description, leading, trailing, onPress, disab
           alignSelf: 'stretch',
           gap: space.md,
           paddingVertical: space.md,
-          paddingRight: space.lg,
+          paddingEnd: space.lg,
           borderTopWidth: separated ? StyleSheet.hairlineWidth : 0,
           borderTopColor: surfaceColors(colors).edge,
         }}

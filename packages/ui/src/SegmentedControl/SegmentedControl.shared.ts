@@ -9,7 +9,9 @@ export interface SegmentedControlProps {
 }
 
 /** Arrow keys move the choice, wrapping around; Home and End jump to the ends */
-export function nextIndex(key: string, index: number, count: number) {
+export function nextIndex(key: string, index: number, count: number, rtl = false) {
+  if (rtl && key === 'ArrowLeft') key = 'ArrowRight';
+  else if (rtl && key === 'ArrowRight') key = 'ArrowLeft';
   switch (key) {
     case 'ArrowRight':
     case 'ArrowDown':

@@ -3,12 +3,14 @@ import { Animated, View } from 'react-native';
 import { breathOpacity, useBreathe } from '../motion/nativeMotion.native';
 import { useReducedMotion } from '../motion/useReducedMotion.native';
 import { useTheme } from '../theme/context';
+import { useRegion } from '../locales/context';
 import { progressColors, progressFraction, type ProgressBarProps } from './ProgressBar.shared';
 
 /** A bar whose fill springs to its value, or breathes while the amount of work is unknown */
 export function ProgressBar({ value, max = 100, label, tone = 'primary', size = 'md', testID }: ProgressBarProps) {
   const { colors, components, radius, motion } = useTheme();
   const look = progressColors(colors);
+  const rtl = useRegion().direction === 'rtl';
   const fraction = progressFraction(value, max);
   const reduced = useReducedMotion();
   const [width, setWidth] = useState(0);
@@ -48,7 +50,7 @@ export function ProgressBar({ value, max = 100, label, tone = 'primary', size = 
           backgroundImage: look[tone],
           // Unknown amount of work: breathes like every loader; with reduced motion it holds dimmed, so it never reads as done
           opacity: unknown ? (reduced === true ? motion.breathe.low : breathOpacity(breath, motion.breathe.low)) : 1,
-          transform: [{ translateX: Animated.multiply(offset, width) }],
+          transform: [{ translateX: Animated.multiply(offset, rtl ? -width : width) }],
         }}
       />
     </View>

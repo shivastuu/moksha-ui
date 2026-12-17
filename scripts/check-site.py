@@ -18,6 +18,11 @@ url = "http://127.0.0.1:" + str(server.server_port) + "/"
 
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+    static = browser.new_page(java_script_enabled=False)
+    static.goto(url)
+    expect(static.get_by_text("Review transfer")).to_be_visible()
+    expect(static.get_by_role("heading", level=1)).to_be_visible()
+    static.close()
     page = browser.new_page(has_touch=True, reduced_motion="reduce")
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))

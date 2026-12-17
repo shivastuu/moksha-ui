@@ -1,5 +1,6 @@
 'use client';
 
+import { useRegion } from '../locales/context';
 import { withStyles } from '../theme/withStyles.web';
 import { rollingAmountCss } from './RollingAmount.css';
 import type { CSSProperties } from 'react';
@@ -7,6 +8,8 @@ import { amountText, hiddenRow, reels, type RollingAmountProps } from './Rolling
 
 /** An amount whose digits roll into place like a mechanical counter, and roll away into dots to hide the balance */
 export function RollingAmount(props: RollingAmountProps) {
+  const region = useRegion();
+  props = { ...props, locale: props.locale ?? region.locale, currencyCode: props.currencyCode ?? region.currency, hiddenLabel: props.hiddenLabel ?? region.messages.hidden };
   const { hidden, size = 'lg', rollOnMount = true, testID } = props;
   const { prefix, suffix, grouped, spoken, digits, decimal, reelDigits } = amountText(props);
 

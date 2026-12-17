@@ -1,7 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { DatePicker, FileUpload } from './index';
-import { addDays, addMonths, dayText, monthGrid, moveDay, parseDay, spokenDay } from './DatePicker/DatePicker.shared';
+import { ar } from './locales/ar';
+import { DatePicker, FileUpload, MokshaProvider } from './index';
+import { addDays, addMonths, dayText, localToday, monthGrid, moveDay, parseDay, spokenDay } from './DatePicker/DatePicker.shared';
 import { addFiles, formatBytes, matchesAccept } from './FileUpload/FileUpload.shared';
 
 // jsdom has no popover top layer and hides every [popover]; the real top layer is checked in Chrome
@@ -122,4 +123,19 @@ describe('FileUpload (web)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove pan.pdf' }));
     expect([document.activeElement, screen.getByRole('status').textContent]).toEqual([browse, 'pan.pdf removed']);
   });
+});
+
+it('keeps calendar dates stable across time zones and mirrors horizontal arrow keys', async () => {
+  const now = new Date('2026-01-01T01:00:00Z');
+  expect(localToday('America/Los_Angeles', now).year).toBe(2025);
+  expect(localToday('Asia/Dubai', now).year).toBe(2026);
+  const change = vi.fn();
+  render(<MokshaProvider locale="ar-AE" messages={ar}>
+    <DatePicker label="تاريخ" defaultValue="2026-03-19" onValueChange={change} />
+  </MokshaProvider>);
+  fireEvent.click(screen.getByRole('button'));
+  expect((await screen.findByLabelText(ar.next)).closest('[dir]')?.getAttribute('dir')).toBe('rtl');
+  fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' });
+  fireEvent.click(document.activeElement!);
+  expect(change).toHaveBeenCalledWith('2026-03-20');
 });

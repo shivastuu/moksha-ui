@@ -1,5 +1,7 @@
 export interface DatePickerProps {
   label: string;
+  locale?: string;
+  timeZone?: string;
   /** The chosen day as 'YYYY-MM-DD', or '' for none */
   value?: string;
   defaultValue?: string;
@@ -103,8 +105,12 @@ export function moveDay(key: string, day: Day, weekStartsOn: 0 | 1): Day | null 
 }
 
 /** Today on this device, as a Day */
-export function localToday(): Day {
-  const now = new Date();
+export function localToday(timeZone?: string, now = new Date()): Day {
+  if (timeZone) {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now);
+    const get = (type: string) => Number(parts.find(part => part.type === type)?.value);
+    return { year: get('year'), month: get('month'), day: get('day') };
+  }
   return { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
 }
 
@@ -112,4 +118,31 @@ export function localToday(): Day {
 export function startDay(selected: Day | undefined, today: Day, min?: Day, max?: Day) {
   const day = selected ?? today;
   return min && compareDays(day, min) < 0 ? min : max && compareDays(day, max) > 0 ? max : day;
+}
+
+/** Format plain Gregorian dates in UTC. The user's time zone only determines today. */
+export function calendarLabels(locale?: string) {
+  if (!locale) return {
+    short: shortDay, spoken: spokenDay, weekdays: weekdayNames, abbreviated: weekdayNames.map(s => s.slice(0, 2)),
+    heading: (date: Day) => monthNames[date.month - 1] + ' ' + date.year,
+    number: (n: number) => String(n),
+  };
+  const make = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC', calendar: 'gregory' });
+  const short = make({ year: 'numeric', month: 'short', day: 'numeric' });
+  const full = make({ year: 'numeric', month: 'long', weekday: 'long', day: 'numeric' });
+  const heading = make({ year: 'numeric', month: 'long' });
+  const names = (weekday: 'short' | 'long' | 'narrow') => {
+    const formatter = make({ weekday });
+    return weekdayNames.map((_, i) => formatter.format(Date.UTC(2023, 0, 1 + i)));
+  };
+  // Some locales use full weekday names even for 'short'. Keep all seven headings compact.
+  const abbreviated = names('short');
+  return {
+    weekdays: names('long'), abbreviated: abbreviated.some(name => name.length > 4) ? names('narrow') : abbreviated,
+    short: (day: Day) => short.format(utc(day)),
+    spoken: (day: Day) => full.format(utc(day)),
+    heading: (date: Day) => heading.format(utc(date)),
+    number: new Intl.NumberFormat(locale).format,
+  };
 }

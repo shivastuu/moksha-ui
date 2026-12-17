@@ -1,27 +1,27 @@
 .page{background:var(--ds-color-background);color:var(--ds-color-text);min-height:100vh;font:16px/1.5 system-ui,sans-serif;--accent:var(--ds-color-primary);--edge:var(--ds-color-border);--muted:var(--ds-color-text-muted)}
-header,main,footer{max-width:1180px;margin:auto;width:90%}
-header,nav,.wordmark,.links,footer,.preferences,.colors,.recipient,.eyebrow,.decline{display:flex;align-items:center;gap:1rem}
-header,footer{justify-content:space-between;padding:22px 0}
-header{border-bottom:1px solid var(--edge)}
-nav{gap:28px;font-size:14px}
+:where(.page,.studio)>header,:where(.page,.studio)>main,:where(.page,.studio)>footer{max-width:1180px;margin:auto;width:90%}
+:where(.page,.studio)>header,:where(.page) nav,.wordmark,.links,:where(.page,.studio)>footer,.preferences,.colors,.recipient,.eyebrow,.decline{display:flex;align-items:center;gap:1rem}
+:where(.page,.studio)>header,:where(.page,.studio)>footer{justify-content:space-between;padding:22px 0}
+:where(.page,.studio)>header{border-bottom:1px solid var(--edge)}
+:where(.page) nav{gap:28px;font-size:14px}
 .wordmark{gap:10px;letter-spacing:-.8px;font-size:21px;font-weight:750}
 .wordmark svg{width:32px;color:var(--accent)}
-a{color:inherit;text-decoration:none;font-weight:600}
-a:hover{text-decoration:underline}
-button,select{cursor:pointer;font:inherit;color:inherit}
+a:not(:where(.sample *)){color:inherit;text-decoration:none;font-weight:600}
+a:not(:where(.sample *)):hover{text-decoration:underline}
+button:not(:where(.sample *)),:where(.preferences,.tools,aside) select{cursor:pointer;font:inherit;color:inherit}
 .mode{font-size:21px;width:38px;height:38px;border-radius:50%;background:none;border:1px solid var(--edge)}
 .hero,#start{display:grid;grid-template-columns:1.04fr 1fr;gap:5%;align-items:center;padding:60px 0 76px}
 .hero section,#start>*{min-width:0}
 .eyebrow{font:600 12px ui-monospace,monospace;color:var(--accent);letter-spacing:1.3px;gap:10px}
 .eyebrow i{width:8px;height:8px;border-radius:50%;background:currentColor}
-h1,h2{font-size:clamp(40px,5.65vw,80px);line-height:1.03;letter-spacing:-.07em;margin:24px 0}
-em{font-style:normal;color:var(--accent)}
-p{color:var(--muted);font-size:18px;max-width:455px;line-height:1.65}
+h1:not(:where(.sample *)),h2:not(:where(.sample *)){font-size:clamp(40px,5.65vw,80px);line-height:1.03;letter-spacing:-.07em;margin:24px 0}
+em:not(:where(.sample *)){font-style:normal;color:var(--accent)}
+p:not(:where(.sample *)){color:var(--muted);font-size:18px;max-width:455px;line-height:1.65}
 .links{margin:32px 0;gap:24px;font-size:15px;flex-wrap:wrap}
 .cta{background:var(--accent);color:var(--ds-color-text-on-primary);padding:14px 23px;border-radius:30px}
 .preferences{border-top:1px solid var(--edge);padding-top:24px;flex-wrap:wrap;gap:28px;color:var(--muted);font-weight:500;font-size:13px}
-select,.colors{display:flex;height:40px;margin-top:8px;gap:12px}
-select{border:1px solid var(--edge);border-radius:10px;background:var(--ds-color-surface);padding:0 14px;font-size:14px;color:var(--ds-color-text)}
+:where(.preferences,.tools,aside) select,.colors{display:flex;height:40px;margin-top:8px;gap:12px}
+:where(.preferences,.tools,aside) select{border:1px solid var(--edge);border-radius:10px;background:var(--ds-color-surface);padding:0 14px;font-size:14px;color:var(--ds-color-text)}
 .colors button{width:26px;height:26px;border:0;border-radius:50%}
 .colors [aria-pressed=true]{outline:2px solid var(--ds-color-text);outline-offset:3px}
 .stage{min-width:0;padding:44px 16px 20px;border-radius:32px;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 17%,transparent) 1px,transparent 1px) 0 0/18px 18px,linear-gradient(150deg,color-mix(in srgb,var(--accent) 6%,var(--ds-color-background)),color-mix(in srgb,var(--accent) 22%,var(--ds-color-background)))}
@@ -33,12 +33,12 @@ select{border:1px solid var(--edge);border-radius:10px;background:var(--ds-color
 .summary{font-size:27px;overflow-wrap:anywhere}
 .decline{font-size:14px;gap:6px}
 #start{border-top:1px solid var(--edge);grid-template-columns:1fr 1.6fr}
-h2{font-size:44px}
-code{padding:12px;border-radius:10px;background:var(--ds-color-surface)}
+h2:not(:where(.sample *)){font-size:44px}
+code:not(:where(.sample *)){padding:12px;border-radius:10px;background:var(--ds-color-surface)}
 .snippet{background:#12172a;color:#e4eaff;padding:20px;border-radius:20px}
 .snippet button{display:block;margin-left:auto;background:#29314d;border:0;font-size:13px;padding:8px 12px;border-radius:10px}
-pre{overflow:auto;line-height:1.7;font-size:14px;padding:0 0 16px}
-footer{border-top:1px solid var(--edge);font-size:13px;color:var(--muted)}
-@media(max-width:830px){.hero,#start{grid-template-columns:100%;gap:36px;padding:44px 0}h1{font-size:clamp(36px,10vw,66px)}.preferences{gap:18px}.stage{padding:24px 12px 16px}.wallet{padding:18px}nav{gap:14px}.wordmark{font-size:17px;gap:5px}.wordmark svg{width:23px}nav,.links{font-size:13px}.links{gap:14px}p{font-size:16px}header{flex-wrap:wrap}}
-@media(max-width:480px){nav a:first-child{display:none}.wallet{padding:14px}.links .cta{padding:13px 16px}.preferences{gap:12px}.colors{gap:10px}.colors button{width:22px;height:22px}}
+pre:not(:where(.sample *)){overflow:auto;line-height:1.7;font-size:14px;padding:0 0 16px}
+:where(.page,.studio)>footer{border-top:1px solid var(--edge);font-size:13px;color:var(--muted)}
+@media(max-width:830px){.hero,#start{grid-template-columns:100%;gap:36px;padding:44px 0}h1:not(:where(.sample *)){font-size:clamp(36px,10vw,66px)}.preferences{gap:18px}.stage{padding:24px 12px 16px}.wallet{padding:18px}:where(.page) nav{gap:14px}.wordmark{font-size:17px;gap:5px}.wordmark svg{width:23px}:where(.page) nav,.links{font-size:13px}.links{gap:14px}p:not(:where(.sample *)){font-size:16px}:where(.page,.studio)>header{flex-wrap:wrap}}
+@media(max-width:480px){:where(.page) nav a:first-child{display:none}.wallet{padding:14px}.links .cta{padding:13px 16px}.preferences{gap:12px}.colors{gap:10px}.colors button{width:22px;height:22px}}
 .release{font-size:14px}

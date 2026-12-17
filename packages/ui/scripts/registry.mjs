@@ -1,0 +1,71 @@
+import ts from 'typescript';
+import { build } from 'esbuild';
+import { gzipSync } from 'node:zlib';
+import { mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { defaultTheme } from '@moksha-ui/tokens';
+import { examples, exampleSource } from './examples.mjs';
+
+const pkg = JSON.parse(readFileSync('package.json'));
+const program = ts.createProgram([pkg.types], { module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
+  target: ts.ScriptTarget.ESNext, skipLibCheck: true, types: ['react'], strict: true });
+const checker = program.getTypeChecker();
+const entry = program.getSourceFile(pkg.types);
+const exported = checker.getExportsOfModule(checker.getSymbolAtLocation(entry));
+const doc = symbol => ts.displayPartsToString(symbol.getDocumentationComment(checker));
+
+async function measure(name, native) {
+  const path = name ? '@moksha-ui/core/' + name : '@moksha-ui/core/theme';
+  const contents = "export { ThemeProvider, createTheme } from '@moksha-ui/core/theme';" +
+    (name && name !== 'ThemeProvider' ? "export { " + name + " } from '" + path + "';" : '');
+  const result = await build({ stdin: { contents, resolveDir: process.cwd() }, platform: 'neutral', format: 'esm',
+    conditions: [native ? 'react-native' : 'browser'], external: ['react', 'react-native'], metafile: true,
+    write: false, minify: true, bundle: true });
+  for (const file of Object.keys(result.metafile.inputs)) {
+    if ((native ? /\.(web|css)\.js$/ : /\.native\.js$/).test(file) || /\/(prism|three|ibantools|libphonenumber-js)\//.test(file)) {
+      throw new Error(path + ' loaded ' + file);
+    }
+  }
+  return gzipSync(result.outputFiles[0].contents).length;
+}
+const sizes = name => Promise.all([measure(name, false), measure(name, true)]);
+const base = await sizes();
+const components = [];
+for (const key of Object.keys(pkg.exports).filter(k => /^\.\/[A-Z]/.test(k)).sort()) {
+  const name = key.slice(2);
+  const symbol = exported.find(s => s.name === name);
+  const signature = checker.getTypeOfSymbolAtLocation(symbol, entry).getCallSignatures()[0];
+  const parameter = signature?.getParameters()[0];
+  const props = parameter ? checker.getTypeOfSymbolAtLocation(parameter, entry).getProperties().map(prop => ({
+    name: prop.name, required: !(prop.flags & ts.SymbolFlags.Optional),
+    type: checker.typeToString(checker.getTypeOfSymbolAtLocation(prop, entry)), description: doc(prop),
+  })) : [];
+  const defaults = examples[name];
+  if (!defaults) throw new Error('Missing example for ' + name);
+  for (const p of props) if (p.required && !(p.name in defaults)) throw new Error(name + ' requires ' + p.name);
+  const [web, native] = await sizes(name);
+  const accessibility = [
+    ...(props.some(p => p.name === 'accessibilityLabel') ? ['Provide a meaningful accessible name for icon-only and non-text content.'] : []),
+    ...(props.some(p => p.name === 'label') ? ['Provide a visible label and check how a screen reader announces it.'] : []),
+    ...(/Dialog|Menu|Drawer|Sheet|Popover/.test(name) ? ['Restore focus to the trigger on close. Check Escape and Android Back.'] : []),
+    ...(/Field|Form|Select|DatePicker/.test(name) ? ['Announce errors, retain invalid drafts and avoid using placeholder text as the label.'] : []),
+    'Check large text, contrast in both themes and reduced motion.',
+  ];
+  components.push({ name, description: doc(checker.getAliasedSymbol(symbol)), props, defaults, accessibility,
+    platforms: { web: pkg.exports[key].default, native: pkg.exports[key]['react-native'] },
+    bytesGzip: { web, native, addedWeb: Math.max(0, web - base[0]), addedNative: Math.max(0, native - base[1]) },
+    example: exampleSource(name, defaults) });
+}
+
+mkdirSync('lib/registry', { recursive: true });
+const save = (file, data) => writeFileSync('lib/registry/' + file, typeof data === 'string' ? data : JSON.stringify(data, null, 2) + '\n');
+const recipes = readdirSync('recipes').filter(p => p.endsWith('.jsx')).map(p => p.slice(0, -4));
+save('components.json', components);
+save('registry.json', { version: pkg.version, package: pkg.name, recipes, components: components.map(c => c.name), exports: Object.keys(pkg.exports) });
+save('design-tokens.json', defaultTheme);
+const header = '# Moksha UI\n\nReact and React Native. Use the same provider and one direct import per component.\n' +
+  'Use a client boundary for interactive Next.js examples. Keep payment amounts as decimal strings.\n' +
+  'See [props](./components.json), [registry](./registry.json) and [tokens](./design-tokens.json).\n\n';
+save('llms.txt', header + components.map(c => '- ' + c.name + ' — ' + c.description).join('\n'));
+save('llms-full.txt', header + components.map(c => ['## ' + c.name, c.description, c.example,
+  ...c.props.map(p => p.name + (p.required ? '' : '?') + ' ' + p.type + ' ' + p.description), ...c.accessibility].join('\n')).join('\n\n'));
+console.log('Generated registry for', components.length, 'components');

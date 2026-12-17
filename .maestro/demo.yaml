@@ -1,0 +1,15 @@
+appId: ${APP_ID}
+---
+- launchApp
+- scrollUntilVisible:
+    element:
+      text: "Full name"
+- tapOn: "Full name"
+- inputText: "Mina Park"
+- assertVisible: "Mina Park"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: "Add payee"
+- tapOn: "Add payee"
+- assertVisible: ".*is required.*"

@@ -1,3 +1,4 @@
+import { useRegion } from '../locales/context';
 import { useState } from 'react';
 import { Animated, Pressable, Text, View } from 'react-native';
 import { BottomSheet } from '../Dialog/Dialog.native';
@@ -10,13 +11,14 @@ import { FieldShell } from '../TextField/FieldShell.native';
 import { fieldColors } from '../TextField/TextField.shared';
 import { useTheme } from '../theme/context';
 import { fontFor, textStyleFor } from '../theme/textStyle';
-import { controlColors } from '../utils/controls';
-import { textTones } from '../utils/tones';
+import { selectedFill } from '../utils/controls';
+import { ensureContrast } from '@moksha-ui/tokens';
 import { useControllableState } from '../utils/useControllableState';
 import type { SelectProps } from './Select.shared';
 
 /** A field that opens a bottom sheet of options */
 export function Select({ label, options, value, defaultValue = '', onValueChange, placeholder, helperText, error, disabled, required, testID }: SelectProps) {
+  const { direction } = useRegion();
   const theme = useTheme();
   const { colors, components, space, radius, opacity } = theme;
   const { field } = components;
@@ -39,6 +41,7 @@ export function Select({ label, options, value, defaultValue = '', onValueChange
           disabled={disabled}
           onPress={() => setOpen(true)}
           style={{
+            direction,
             flexDirection: 'row',
             alignItems: 'center',
             gap: field.gap,
@@ -65,7 +68,7 @@ export function Select({ label, options, value, defaultValue = '', onValueChange
               <Press
                 key={option.value}
                 ink={colors.text}
-                fill={checked ? controlColors(colors).selectedFill : undefined}
+                fill={checked ? selectedFill(colors) : undefined}
                 accessibilityRole="radio"
                 accessibilityState={{ checked, disabled: !!option.disabled }}
                 disabled={option.disabled}
@@ -73,10 +76,10 @@ export function Select({ label, options, value, defaultValue = '', onValueChange
                   setSelected(option.value);
                   setOpen(false);
                 }}
-                style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: space.md, borderRadius: radius.md, opacity: option.disabled ? opacity.disabled : 1 }}
+                style={{ direction, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: space.md, borderRadius: radius.md, opacity: option.disabled ? opacity.disabled : 1 }}
               >
                 <Text style={[textStyleFor(theme, 'body'), checked ? fontFor(theme, 'medium') : null, { color: colors.text }]}>{option.label}</Text>
-                {checked ? <CheckIcon color={textTones(colors).primary} size={18} /> : null}
+                {checked ? <CheckIcon color={ensureContrast(colors.primary, colors.background)} size={18} /> : null}
               </Press>
             );
           })}

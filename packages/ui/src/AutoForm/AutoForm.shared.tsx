@@ -3,8 +3,8 @@
 import { useRef, useState, type ComponentType, type ReactNode } from 'react';
 import type { ButtonProps } from '../Button/Button.shared';
 import type { AccountNumberFieldProps, AmountFieldProps, PhoneFieldProps } from '../inputs/fields.shared';
-import { formatAmount, isValidAccountNumber, isValidIndianMobile } from '../inputs/format';
-import { isValidAmount, moneySettings } from '../inputs/money';
+import { useRegion } from '../locales/context';
+import { validateForm } from './validation';
 import type { OtpFieldProps } from '../OtpField/OtpField.shared';
 import type { FieldHandle, TextFieldProps } from '../TextField/TextField.shared';
 
@@ -31,9 +31,9 @@ export type AutoFormField =
   | (Rules & {
       type: 'amount';
       /** Smallest amount allowed */
-      min?: number;
+      min?: number | string;
       /** Largest amount allowed */
-      max?: number;
+      max?: number | string;
     } & Omit<AmountFieldProps, Wired>)
   | (Rules & { type: 'account' } & Omit<AccountNumberFieldProps, Wired>)
   | (Rules & { type: 'otp' } & Omit<OtpFieldProps, Wired>);
@@ -42,74 +42,6 @@ export type AutoFormField =
 export type FormValues<F extends readonly AutoFormField[]> = Record<F[number]['name'], string>;
 
 export type FormErrors<F extends readonly AutoFormField[]> = Partial<FormValues<F>>;
-
-/** Keeps the field names as literal types, so `onSubmit` knows exactly which values it gets */
-export const defineFields = <const F extends readonly AutoFormField[]>(fields: F) => fields;
-
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function typeError(field: AutoFormField, value: string) {
-  switch (field.type) {
-    case 'email':
-      return emailPattern.test(value) ? undefined : 'Enter a valid email address';
-    case 'phone': {
-      const code = field.countryCode ?? '+91';
-      const valid = /^\+[1-9]\d{0,2}$/.test(code) && /^\d+$/.test(value) && value.length + code.length <= 16
-        && (field.nationalLength === undefined ? value.length >= 4 : value.length === field.nationalLength);
-      if (code === '+91' && !isValidIndianMobile(value)) return 'Enter a valid 10-digit mobile number';
-      return valid ? undefined : 'Enter a valid phone number';
-    }
-    case 'amount': {
-      const { symbol, decimals, locale } = moneySettings(field);
-      if (!isValidAmount(value, decimals)) return field.invalidInputMessage ?? 'Enter a valid amount';
-      const currency = field.currency ?? symbol;
-      if (field.min !== undefined && Number(value) < field.min) {
-        return `Minimum amount is ${currency} ${formatAmount(String(field.min), locale)}`;
-      }
-      if (field.max !== undefined && Number(value) > field.max) {
-        return `Maximum amount is ${currency} ${formatAmount(String(field.max), locale)}`;
-      }
-      return undefined;
-    }
-    case 'account':
-      return isValidAccountNumber(value) ? undefined : 'Enter a valid account number';
-    case 'otp': {
-      const length = field.length ?? 6;
-      return /^\d+$/.test(value) && value.length === length ? undefined : `Enter the ${length}-digit code`;
-    }
-  }
-  return undefined;
-}
-
-/**
- * Errors for every field that has one. Checks run in order: required, the type's own check
- * (mobile number, amount limits, account number, OTP length, email), `matches`, then `validate`.
- * Pure, so a server can run the same checks on the same field list
- */
-export function validateForm<F extends readonly AutoFormField[]>(fields: F, values: Record<string, string>) {
-  const errors: Record<string, string> = {};
-  for (const field of fields) {
-    const value = values[field.name] ?? '';
-    let error: string | undefined;
-    if (typeof value !== 'string') {
-      error = 'Enter a text value';
-    } else if (!value) {
-      // OTP labels are usually instructions ("Enter OTP"), so say how many digits instead
-      error = !field.required ? undefined : field.type === 'otp' ? typeError(field, value) : `${field.label} is required`;
-    } else {
-      error = typeError(field, value);
-      if (!error && field.matches !== undefined && value !== values[field.matches]) {
-        const other = fields.find((item) => item.name === field.matches);
-        error = `Must match ${other?.label ?? field.matches}`;
-      }
-      error ??= field.validate?.(value, values);
-    }
-    if (error) {
-      errors[field.name] = error;
-    }
-  }
-  return errors as FormErrors<F>;
-}
 
 export interface AutoFormProps<F extends readonly AutoFormField[]> {
   fields: F;
@@ -120,11 +52,14 @@ export interface AutoFormProps<F extends readonly AutoFormField[]> {
   onSubmit: (values: FormValues<F>) => void | FormErrors<F> | Promise<void | FormErrors<F>>;
   /** @default 'Submit' */
   submitLabel?: string;
+  /** Report a rejected submission without exposing server details in the UI. */
+  onSubmitError?: (reason: unknown) => void;
   /** Id for tests, on the form. The submit button gets `${testID}-submit` */
   testID?: string;
 }
 
 interface PlatformComponents {
+  ErrorMessage: ComponentType<{ message: string }>;
   Form: ComponentType<{ children: ReactNode; testID?: string }>;
   Button: ComponentType<ButtonProps>;
   TextField: ComponentType<TextFieldProps>;
@@ -155,9 +90,11 @@ export function createAutoForm(ui: PlatformComponents) {
   return function AutoForm<const F extends readonly AutoFormField[]>({
     fields,
     onSubmit,
-    submitLabel = 'Submit',
+    submitLabel, onSubmitError,
     testID,
   }: AutoFormProps<F>) {
+    const region = useRegion();
+    const [failed, setFailed] = useState(false);
     const [edited, setEdited] = useState<Record<string, string>>({});
     const [visited, setVisited] = useState<Record<string, boolean>>({});
     const [submitted, setSubmitted] = useState(false);
@@ -170,7 +107,7 @@ export function createAutoForm(ui: PlatformComponents) {
     const values: Record<string, string> = Object.fromEntries(
       fields.map((field) => [field.name, edited[field.name] ?? field.defaultValue ?? ''])
     );
-    const errors: Record<string, string | undefined> = validateForm(fields, values);
+    const errors: Record<string, string | undefined> = validateForm(fields, values, region);
 
     /** Focuses the first field with an error; false when there is none */
     const focusFirst = (found: Record<string, string | undefined>) => {
@@ -196,6 +133,7 @@ export function createAutoForm(ui: PlatformComponents) {
         return;
       }
       busy.current = true;
+      setFailed(false);
       setSubmitting(true);
       try {
         const result = await onSubmit(values as FormValues<F>);
@@ -203,6 +141,9 @@ export function createAutoForm(ui: PlatformComponents) {
           setServerErrors(result);
           focusFirst(result);
         }
+      } catch (reason) {
+        setFailed(true);
+        onSubmitError?.(reason);
       } finally {
         busy.current = false;
         setSubmitting(false);
@@ -213,8 +154,8 @@ export function createAutoForm(ui: PlatformComponents) {
       <ui.Form testID={testID}>
         {fields.map((field, index) => {
           const { name, type, matches, validate, defaultValue, min, max, onBlur, ...props } = field as AutoFormField & {
-            min?: number;
-            max?: number;
+            min?: number | string;
+            max?: number | string;
             onBlur?: () => void;
           };
           const Field = components[type];
@@ -248,8 +189,9 @@ export function createAutoForm(ui: PlatformComponents) {
             />
           );
         })}
+        {failed && <ui.ErrorMessage message={region.messages.failure} />}
         <ui.Button fullWidth loading={submitting} onPress={submit} testID={testID ? `${testID}-submit` : undefined}>
-          {submitLabel}
+          {submitLabel ?? region.messages.submit}
         </ui.Button>
       </ui.Form>
     );

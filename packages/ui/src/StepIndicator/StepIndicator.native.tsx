@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Animated, Text, View } from 'react-native';
 import { CheckIcon } from '../Icon/CheckIcon.native';
 import { useReducedMotion } from '../motion/useReducedMotion.native';
+import { useRegion } from '../locales/context';
 import { useTheme } from '../theme/context';
 import { fontFor, textStyleFor } from '../theme/textStyle';
 import { controlColors } from '../utils/controls';
@@ -11,6 +12,7 @@ import { stepDot, stepState, stepSummary, type StepIndicatorProps } from './Step
 /** The line into a step: a gray track, and a brand fill that springs across once the step is reached */
 function Line({ filled }: { filled: boolean }) {
   const { colors, motion, radius } = useTheme();
+  const rtl = useRegion().direction === 'rtl';
   const reduced = useReducedMotion();
   const progress = useRef(new Animated.Value(filled ? 1 : 0)).current;
 
@@ -25,15 +27,16 @@ function Line({ filled }: { filled: boolean }) {
   }, [filled, reduced, progress, motion]);
 
   return (
-    <View style={{ position: 'absolute', top: stepDot / 2 - 1, left: '-50%', right: '50%', marginLeft: stepDot / 2 + 6, marginRight: stepDot / 2 + 6, height: 2, borderRadius: radius.full, backgroundColor: colors.border, overflow: 'hidden' }}>
-      {/* Scaled from the left on the native driver; the rounded track clips the fill's ends */}
-      <Animated.View style={{ height: 2, backgroundColor: controlColors(colors).indicator, transformOrigin: 'left', transform: [{ scaleX: progress }] }} />
+    <View style={{ position: 'absolute', top: stepDot / 2 - 1, start: '-50%', end: '50%', marginStart: stepDot / 2 + 6, marginEnd: stepDot / 2 + 6, height: 2, borderRadius: radius.full, backgroundColor: colors.border, overflow: 'hidden' }}>
+      {/* Scaled from the previous step on the native driver; the rounded track clips the fill's ends */}
+      <Animated.View style={{ height: 2, backgroundColor: controlColors(colors).indicator, transformOrigin: rtl ? 'right' : 'left', transform: [{ scaleX: progress }] }} />
     </View>
   );
 }
 
 /** Numbered steps joined by a line that fills in as you go, like PAN → Aadhaar → Selfie → Done */
 export function StepIndicator({ steps, current, accessibilityLabel = 'Progress', testID }: StepIndicatorProps) {
+  const { direction } = useRegion();
   const theme = useTheme();
   const { colors, space } = theme;
   const look = controlColors(colors);
@@ -44,7 +47,7 @@ export function StepIndicator({ steps, current, accessibilityLabel = 'Progress',
       accessibilityRole="progressbar"
       accessibilityLabel={accessibilityLabel}
       accessibilityValue={{ text: stepSummary(steps, current) }}
-      style={{ flexDirection: 'row' }}
+      style={{ direction, flexDirection: 'row' }}
     >
       {steps.map((step, index) => {
         const state = stepState(index, current);

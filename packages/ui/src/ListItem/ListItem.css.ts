@@ -1,12 +1,12 @@
 // ListItem and ListGroup. A row's divider sits on its content area, so it starts under the title
 // whatever the leading slot holds (inset grouped, like iOS settings)
 export const listCss = `
-.ds-list-item{position:relative;display:flex;align-items:center;gap:var(--ds-space-md);box-sizing:border-box;width:100%;padding:0 0 0 var(--ds-space-lg);border:0;background:transparent;color:var(--ds-color-text);font:inherit;font-family:var(--ds-font-sans);text-align:start;isolation:isolate}
+.ds-list-item{position:relative;display:flex;align-items:center;gap:var(--ds-space-md);box-sizing:border-box;width:100%;padding:0;padding-inline-start:var(--ds-space-lg);border:0;background:transparent;color:var(--ds-color-text);font:inherit;font-family:var(--ds-font-sans);text-align:start;isolation:isolate}
 button.ds-list-item{cursor:pointer}
 button.ds-list-item:focus-visible{outline:var(--ds-focus-ring-width) solid var(--ds-color-focus-ring);outline-offset:calc(var(--ds-focus-ring-width) * -1)}
 button.ds-list-item:disabled{opacity:var(--ds-opacity-disabled);cursor:not-allowed}
 .ds-list-item__leading{display:flex;flex-shrink:0}
-.ds-list-item__content{display:flex;flex:1;align-items:center;align-self:stretch;gap:var(--ds-space-md);min-width:0;padding:var(--ds-space-md) var(--ds-space-lg) var(--ds-space-md) 0}
+.ds-list-item__content{display:flex;flex:1;align-items:center;align-self:stretch;gap:var(--ds-space-md);min-width:0;padding-block:var(--ds-space-md);padding-inline-end:var(--ds-space-lg)}
 .ds-list-item__text{display:grid;flex:1;gap:2px;min-width:0}
 .ds-list-item__title{font-size:var(--ds-font-size-md);line-height:var(--ds-line-height-md);font-weight:var(--ds-font-weight-medium)}
 .ds-list-item__description{font-size:var(--ds-font-size-sm);line-height:var(--ds-line-height-sm);color:var(--ds-color-text-muted)}

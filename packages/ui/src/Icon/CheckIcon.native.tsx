@@ -1,7 +1,10 @@
+import { useTheme } from '../theme/context';
 import { View } from 'react-native';
 
 /** A check mark drawn as the corner of a rotated box */
-export function CheckIcon({ color, size = 16 }: { color: string; size?: number }) {
+export function CheckIcon({ color, size = 16 }: { color?: string; size?: number }) {
+  const { colors } = useTheme();
+  color ??= colors.text;
   return (
     <View accessible={false} importantForAccessibility="no" style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <View

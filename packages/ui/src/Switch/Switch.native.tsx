@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Pressable, Text, View } from 'react-native';
 import { useReducedMotion } from '../motion/useReducedMotion.native';
+import { useRegion } from '../locales/context';
 import { useTheme } from '../theme/context';
 import { textStyleFor } from '../theme/textStyle';
 import { controlColors } from '../utils/controls';
@@ -10,6 +11,7 @@ import type { SwitchProps } from './Switch.shared';
 /** An on/off switch. The thumb glides on a spring and stretches while pressed, like iOS */
 export function Switch({ checked, defaultChecked = false, onCheckedChange, label, description, accessibilityLabel, disabled, testID }: SwitchProps) {
   const theme = useTheme();
+  const sign = useRegion().direction === 'rtl' ? -1 : 1;
   const { colors, components, motion, opacity, shadows, space } = theme;
   const look = controlColors(colors);
   const { width, height, thumb } = components.switch;
@@ -59,14 +61,14 @@ export function Switch({ checked, defaultChecked = false, onCheckedChange, label
         style={{
           position: 'absolute',
           top: inset,
-          left: inset,
+          start: inset,
           width: thumb,
           height: thumb,
           borderRadius: thumb / 2,
           backgroundColor: look.thumb,
           boxShadow: shadows.sm,
           transform: [
-            { translateX: Animated.add(Animated.multiply(position, travel), Animated.multiply(stretch, Animated.add(grow / 2, Animated.multiply(position, -grow)))) },
+            { translateX: Animated.add(Animated.multiply(position, sign * travel), Animated.multiply(stretch, Animated.add(sign * grow / 2, Animated.multiply(position, -sign * grow)))) },
             { scaleX: Animated.add(1, Animated.multiply(stretch, grow / thumb)) },
           ],
         }}

@@ -8,3 +8,7 @@ storybook-static/
 ios/
 android/
 coverage/
+
+visual-results/
+*.moksha-backup
+.examples-*/

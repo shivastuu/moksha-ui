@@ -1,5 +1,10 @@
 import { ensureContrast, hexToOklch, mix, oklchToHex, palette, type SemanticColors } from '@moksha-ui/tokens';
 
+/** A light brand wash shared by selected rows and chips. */
+export function selectedFill(colors: SemanticColors) {
+  return mix(colors.primary, colors.background, 0.12);
+}
+
 /**
  * Colors for switches, checkboxes and radios. WCAG 1.4.11 asks for 3:1 on the parts that show a
  * control and its state, which many polished UIs skip (a pale off-track). Each color here is moved
@@ -14,8 +19,7 @@ export function controlColors(colors: SemanticColors) {
   return {
     thumb,
     switchOn: ensureContrast(vivid, thumb, 3),
-    /** A light brand wash for selected cards and chips: calm in dark mode, unlike the deep subtle tint */
-    selectedFill: mix(colors.primary, colors.background, 0.12),
+    selectedFill: selectedFill(colors),
     switchOff: ensureContrast(mix(colors.text, colors.background, 0.2), colors.background, 3),
     boxBorder: ensureContrast(colors.border, colors.background, 3),
     segmentTrack: mix(colors.text, colors.background, 0.07),

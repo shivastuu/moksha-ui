@@ -1,3 +1,4 @@
+import { useRegion } from '../locales/context';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, PanResponder, Text, View } from 'react-native';
 import { useReducedMotion } from '../motion/useReducedMotion.native';
@@ -10,6 +11,7 @@ import { fractionOf, sliderThumb, valueAt, type SliderProps } from './Slider.sha
 
 /** A slider: brand fill, a thumb that swells while held, and the value beside the label. Adjustable for screen readers */
 export function Slider({ label, value, defaultValue, onValueChange, min = 0, max = 100, step = 1, format = String, disabled, testID }: SliderProps) {
+  const rtl = useRegion().direction === 'rtl';
   const theme = useTheme();
   const { colors, components, motion, space, radius, shadows, opacity } = theme;
   const look = controlColors(colors);
@@ -20,7 +22,7 @@ export function Slider({ label, value, defaultValue, onValueChange, min = 0, max
   const swell = (toValue: number) => reduced === false && Animated.spring(held, { toValue, ...motion.spring.snappy, useNativeDriver: true }).start();
 
   const set = (x: number) => {
-    const next = valueAt(x / Math.max(1, width - sliderThumb), min, max, step);
+    const next = valueAt((rtl ? width - sliderThumb - x : x) / Math.max(1, width - sliderThumb), min, max, step);
     if (next !== current) {
       setCurrent(next);
     }
@@ -79,7 +81,7 @@ export function Slider({ label, value, defaultValue, onValueChange, min = 0, max
           pointerEvents="none"
           style={{
             position: 'absolute',
-            left,
+            start: left,
             width: sliderThumb,
             height: sliderThumb,
             borderRadius: sliderThumb / 2,

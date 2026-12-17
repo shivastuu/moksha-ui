@@ -1,3 +1,4 @@
+import { useRegion } from '../locales/context';
 import { Text, View } from 'react-native';
 import { Avatar } from '../Avatar/Avatar.native';
 import { ListItem } from '../ListItem/ListItem.native';
@@ -8,6 +9,8 @@ import { statusTags, transactionAmount, transactionColors, transactionLabel, typ
 
 /** One payment in a feed: who, how and when, the signed amount, and a tag while pending or failed */
 export function TransactionRow(props: TransactionRowProps) {
+  const region = useRegion();
+  props = { ...props, locale: props.locale ?? region.locale, currencyCode: props.currencyCode ?? region.currency };
   const { name, direction, time, method, status = 'completed', leading, onPress, testID } = props;
   const theme = useTheme();
   const { colors, space } = theme;

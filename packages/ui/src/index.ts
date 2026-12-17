@@ -27,7 +27,7 @@ export { Motion, Stagger } from './motion/Motion.web';
 export { useReducedMotion } from './motion/useReducedMotion.web';
 export type { MotionPreset, MotionProps, StaggerProps } from './motion/motion.shared';
 export { AutoForm } from './AutoForm/AutoForm.web';
-export { defineFields, validateForm } from './AutoForm/AutoForm.shared';
+export { defineFields, validateForm } from './AutoForm/validation';
 export type { AutoFormField, AutoFormProps, FormErrors, FormValues } from './AutoForm/AutoForm.shared';
 export { Banner } from './Banner/Banner.web';
 export type { BannerProps, BannerTone } from './Banner/Banner.shared';
@@ -191,3 +191,6 @@ export {
   type ThemeOptions,
 } from '@moksha-ui/tokens';
 export { formatMoney, isValidAmount, toMinorUnits, type MoneyOptions } from './inputs/money';
+export { MokshaProvider } from './locales/MokshaProvider.web';
+export { useRegion, type Region, type MokshaProviderProps } from './locales/context';
+export type { Messages } from './locales/en';

@@ -1,0 +1,14 @@
+name: Feature or language request
+description: Propose an API, integration or locale
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Who needs this and what is difficult today?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Suggested usage
+      description: Include expected web, native, keyboard and screen reader behavior where relevant.
