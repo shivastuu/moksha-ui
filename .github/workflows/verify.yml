@@ -50,7 +50,7 @@ jobs:
           python scripts/check-studio.py
       - name: Audit documentation performance
         run: |
-          python -m http.server 8080 --bind 127.0.0.1 -d apps/docs/dist >/dev/null 2>&1 &
+          python scripts/serve-docs.py >/dev/null 2>&1 &
           trap 'kill $!' EXIT
           npx --yes lighthouse@12.8.2 http://127.0.0.1:8080/ --quiet --chrome-flags="--headless" --only-categories=performance,accessibility --output=json --output-path=./lighthouse.json
           node scripts/check-lighthouse.mjs

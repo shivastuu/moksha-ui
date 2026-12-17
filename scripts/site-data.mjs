@@ -26,3 +26,12 @@ try {
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
+
+// The landing page has a single small stylesheet. Inline it so content can
+// paint from the HTML response while the deferred React bundle downloads.
+const page = 'apps/docs/dist/index.html';
+const document = readFileSync(page, 'utf8');
+const inline = document.replace(/<link rel="stylesheet"[^>]*href="\.\/assets\/([\w.-]+\.css)"[^>]*>/g,
+  (_, stylesheet) => '<style>' + readFileSync(join('apps/docs/dist/assets', stylesheet), 'utf8') + '</style>');
+if (inline === document) throw new Error('Missing landing page stylesheet');
+writeFileSync(page, inline);

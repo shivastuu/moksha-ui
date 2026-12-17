@@ -835,7 +835,7 @@ packages/ui/src/
 
 ## Development
 
-The website includes a simulated transfer, localized amounts, decline and retry states, and a theme code example. After building, serve it with `python -m http.server 8080 -d apps/docs/dist`. To run the browser checks, install Python Playwright and Chromium and run `python scripts/check-site.py`. No payment service or credentials are required.
+The website includes a simulated transfer, localized amounts, decline and retry states, and a theme code example. After building, serve it with `python scripts/serve-docs.py`. To run the browser checks, install Python Playwright and Chromium and run `python scripts/check-site.py`. No payment service or credentials are required.
 
 
 ```sh
