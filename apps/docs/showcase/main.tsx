@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { createRoot } from 'react-dom/client';
 import {
   AmountField, BankCard, Button, Receipt, SlideToConfirm, ThemeProvider,
   createTheme, formatMoney, isValidAmount,
@@ -55,7 +54,7 @@ function Transfer({ locale, currencyCode }: { locale: string; currencyCode: stri
   </>;
 }
 
-function App() {
+export function App() {
   const [choice, setChoice] = useState(0);
   const [, locale, currencyCode] = locales[choice]!;
   const [dark, setDark] = useState(false);
@@ -133,8 +132,3 @@ function App() {
     </div>
   </ThemeProvider>;
 }
-const root = createRoot(document.getElementById('root')!);
-const params = new URLSearchParams(location.search);
-if (params.has('studio')) {
-  import('./Studio').then(({ Studio }) => root.render(<Studio initial={params.get('studio')!} />));
-} else root.render(<App />);
