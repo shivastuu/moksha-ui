@@ -1,7 +1,7 @@
 .studio{min-height:100vh;background:#f6f7fb;color:#1a2037;font:14px/1.55 system-ui,sans-serif;accent-color:#5046e5}
-.studio header,.studio main{max-width:1460px;width:94%}
-.studio header{border-bottom:1px solid #d9dee9;gap:12px}
-.studio main{display:grid;grid-template-columns:210px minmax(0,1fr) 245px;gap:24px;padding:26px 0 56px}
+.studio>header,.studio>main{max-width:1460px;width:94%}
+.studio>header{border-bottom:1px solid #d9dee9;gap:12px}
+.studio>main{display:grid;grid-template-columns:210px minmax(0,1fr) 245px;gap:24px;padding:26px 0 56px}
 .studio aside,.studio section{min-width:0}
 .studio aside{display:flex;flex-direction:column;gap:12px;padding:18px;background:white;border:1px solid #e2e6ef;border-radius:18px;align-self:start;position:sticky;top:14px;max-height:calc(100vh - 62px);overflow:auto}
 .studio aside label{font-weight:550;display:block}
@@ -24,5 +24,5 @@
 .studio details{padding:14px 0;border-bottom:1px solid #d5dcea;overflow-wrap:anywhere}
 .studio summary{cursor:pointer;font-weight:650}
 .studio .prop{padding:12px 0;border-bottom:1px solid #e2e5ed}
-@media(max-width:1000px){.studio main{grid-template-columns:minmax(0,1fr) 230px}.studio aside:first-child{grid-column:1/-1;position:static}.studio .catalog{display:flex;min-height:44px}.studio .catalog button{white-space:nowrap}}
-@media(max-width:700px){.studio main{grid-template-columns:minmax(0,1fr);gap:16px}.studio header{font-size:12px}.studio aside{position:static;max-height:none}.studio .canvas{padding:16px 6px;min-height:190px}.studio .sample{padding:24px 10px}.studio h1{max-width:100%}}
+@media(max-width:1000px){.studio>main{grid-template-columns:minmax(0,1fr) 230px}.studio aside:first-child{grid-column:1/-1;position:static}.studio .catalog{display:flex;min-height:44px}.studio .catalog button{white-space:nowrap}}
+@media(max-width:700px){.studio>main{grid-template-columns:minmax(0,1fr);gap:16px}.studio>header{font-size:12px}.studio aside{position:static;max-height:none}.studio .canvas{padding:16px 6px;min-height:190px}.studio .sample{padding:24px 10px}.studio h1{max-width:100%}}

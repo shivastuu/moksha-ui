@@ -26,7 +26,6 @@ const size = 40;
 /** A month grid of day buttons, with month arrows */
 export function Calendar({ locale, selected, start, today, min, max, weekStartsOn, onPick }: CalendarProps) {
   const region = useRegion();
-  const rtl = region.direction === 'rtl';
   const labels = calendarLabels(locale);
   const theme = useTheme();
   const { colors, space, radius, opacity } = theme;
@@ -34,7 +33,7 @@ export function Calendar({ locale, selected, start, today, min, max, weekStartsO
   const [month, setMonth] = useState(start);
   const days = monthGrid(month.year, month.month, weekStartsOn);
   const weekdays = Array.from({ length: 7 }, (_, index) => labels.weekdays[(index + weekStartsOn) % 7]!);
-  const nav = (label: string, direction: 'left' | 'right', disabled: boolean, step: number) => (
+  const nav = (label: string, direction: 'start' | 'end', disabled: boolean, step: number) => (
     <Press
       object
       ink={colors.text}
@@ -50,17 +49,17 @@ export function Calendar({ locale, selected, start, today, min, max, weekStartsO
   );
 
   return (
-    <View style={{ direction: region.direction, gap: space.sm, alignSelf: 'center' }}>
+    <View style={{ direction: region.direction, gap: space.sm, alignSelf: 'center', width: (size + 2) * 7, maxWidth: '100%' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        {nav(region.messages.previous, rtl ? 'right' : 'left', !!min && monthIndex(month) <= monthIndex(min), -1)}
-        <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[textStyleFor(theme, 'body'), fontFor(theme, 'semibold'), { color: colors.text }]}>
+        {nav(region.messages.previous, 'start', !!min && monthIndex(month) <= monthIndex(min), -1)}
+        <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[textStyleFor(theme, 'body'), fontFor(theme, 'semibold'), { flexShrink: 1, textAlign: 'center', color: colors.text }]}>
           {labels.heading(month)}
         </Text>
-        {nav(region.messages.next, rtl ? 'left' : 'right', !!max && monthIndex(month) >= monthIndex(max), 1)}
+        {nav(region.messages.next, 'end', !!max && monthIndex(month) >= monthIndex(max), 1)}
       </View>
       <View style={{ flexDirection: 'row' }}>
         {weekdays.map((name, index) => (
-          <Text key={name} accessibilityLabel={name} style={[textStyleFor(theme, 'caption'), fontFor(theme, 'medium'), { width: size + 2, textAlign: 'center', color: colors.textMuted }]}>
+          <Text key={name} accessibilityLabel={name} style={[textStyleFor(theme, 'caption'), fontFor(theme, 'medium'), { flex: 1, textAlign: 'center', color: colors.textMuted }]}>
             {labels.abbreviated[(index + weekStartsOn) % 7]}
           </Text>
         ))}
@@ -77,6 +76,7 @@ export function Calendar({ locale, selected, start, today, min, max, weekStartsO
                 <Press
                   key={dayText(day)}
                   object
+                  outerStyle={{ flex: 1 }}
                   ink={chosen ? colors.textOnPrimary : colors.text}
                   fill={chosen ? colors.primary : undefined}
                   accessibilityRole="button"
@@ -85,7 +85,6 @@ export function Calendar({ locale, selected, start, today, min, max, weekStartsO
                   disabled={!enabled}
                   onPress={() => onPick(day)}
                   style={{
-                    width: size,
                     height: size,
                     margin: 1,
                     alignItems: 'center',

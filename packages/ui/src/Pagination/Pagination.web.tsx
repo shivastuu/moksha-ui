@@ -33,7 +33,7 @@ export function Pagination({ page, defaultPage = 1, onPageChange, pageCount, acc
       <ul className="ds-pagination__list">
         <li>
           <button type="button" className="ds-pagination__item ds-press ds-press--object" aria-label="Previous page" disabled={current <= 1} onClick={() => go(current - 1)}>
-            <ChevronIcon direction="left" className="ds-pagination__arrow" />
+            <ChevronIcon direction="start" className="ds-pagination__arrow" />
           </button>
         </li>
         {pageItems(current, pageCount, compact ? 0 : 1).map((item) =>
@@ -57,7 +57,7 @@ export function Pagination({ page, defaultPage = 1, onPageChange, pageCount, acc
         )}
         <li>
           <button type="button" className="ds-pagination__item ds-press ds-press--object" aria-label="Next page" disabled={current >= pageCount} onClick={() => go(current + 1)}>
-            <ChevronIcon direction="right" className="ds-pagination__arrow" />
+            <ChevronIcon direction="end" className="ds-pagination__arrow" />
           </button>
         </li>
       </ul>

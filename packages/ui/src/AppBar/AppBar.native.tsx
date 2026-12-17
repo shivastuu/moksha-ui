@@ -16,7 +16,7 @@ export function AppBar({ title, subtitle, onBack, backLabel = 'Back', actions, t
       style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 56, paddingVertical: space.xs, paddingHorizontal: space.sm, backgroundColor: colors.background, borderBottomWidth: 1, borderBottomColor: surfaceColors(colors).edge }}
     >
       {/* Equal flex on both sides keeps the title centered */}
-      <View style={{ flex: 1, flexDirection: 'row' }}>{onBack ? <IconButton icon={<ChevronIcon direction="left" color={colors.text} />} accessibilityLabel={backLabel} variant="ghost" onPress={onBack} /> : null}</View>
+      <View style={{ flex: 1, flexDirection: 'row' }}>{onBack ? <IconButton icon={<ChevronIcon direction="start" color={colors.text} />} accessibilityLabel={backLabel} variant="ghost" onPress={onBack} /> : null}</View>
       <View style={{ flexShrink: 1, alignItems: 'center' }}>
         <Text accessibilityRole="header" numberOfLines={1} style={[textStyleFor(theme, 'body'), fontFor(theme, 'semibold'), { color: colors.text }]}>
           {title}

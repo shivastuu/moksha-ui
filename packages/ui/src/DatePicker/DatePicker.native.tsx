@@ -42,6 +42,7 @@ export function DatePicker({ label, value, defaultValue = '', onValueChange, min
           disabled={disabled}
           onPress={() => setOpen(true)}
           style={{
+            direction: region.direction,
             flexDirection: 'row',
             alignItems: 'center',
             minHeight: field.sizes.md.height,

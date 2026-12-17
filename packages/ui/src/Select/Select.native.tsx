@@ -1,3 +1,4 @@
+import { useRegion } from '../locales/context';
 import { useState } from 'react';
 import { Animated, Pressable, Text, View } from 'react-native';
 import { BottomSheet } from '../Dialog/Dialog.native';
@@ -17,6 +18,7 @@ import type { SelectProps } from './Select.shared';
 
 /** A field that opens a bottom sheet of options */
 export function Select({ label, options, value, defaultValue = '', onValueChange, placeholder, helperText, error, disabled, required, testID }: SelectProps) {
+  const { direction } = useRegion();
   const theme = useTheme();
   const { colors, components, space, radius, opacity } = theme;
   const { field } = components;
@@ -39,7 +41,7 @@ export function Select({ label, options, value, defaultValue = '', onValueChange
           disabled={disabled}
           onPress={() => setOpen(true)}
           style={{
-            flexDirection: 'row',
+            direction, flexDirection: 'row',
             alignItems: 'center',
             gap: field.gap,
             minHeight: field.sizes.md.height,
@@ -73,7 +75,7 @@ export function Select({ label, options, value, defaultValue = '', onValueChange
                   setSelected(option.value);
                   setOpen(false);
                 }}
-                style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: space.md, borderRadius: radius.md, opacity: option.disabled ? opacity.disabled : 1 }}
+                style={{ direction, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: space.md, borderRadius: radius.md, opacity: option.disabled ? opacity.disabled : 1 }}
               >
                 <Text style={[textStyleFor(theme, 'body'), checked ? fontFor(theme, 'medium') : null, { color: colors.text }]}>{option.label}</Text>
                 {checked ? <CheckIcon color={textTones(colors).primary} size={18} /> : null}

@@ -132,12 +132,14 @@ export function calendarLabels(locale?: string) {
   const short = make({ year: 'numeric', month: 'short', day: 'numeric' });
   const full = make({ year: 'numeric', month: 'long', weekday: 'long', day: 'numeric' });
   const heading = make({ year: 'numeric', month: 'long' });
-  const names = (weekday: 'short' | 'long') => {
+  const names = (weekday: 'short' | 'long' | 'narrow') => {
     const formatter = make({ weekday });
     return weekdayNames.map((_, i) => formatter.format(Date.UTC(2023, 0, 1 + i)));
   };
+  // Some locales use full weekday names even for 'short'. Keep all seven headings compact.
+  const abbreviated = names('short');
   return {
-    weekdays: names('long'), abbreviated: names('short'),
+    weekdays: names('long'), abbreviated: abbreviated.some(name => name.length > 4) ? names('narrow') : abbreviated,
     short: (day: Day) => short.format(utc(day)),
     spoken: (day: Day) => full.format(utc(day)),
     heading: (date: Day) => heading.format(utc(date)),

@@ -110,8 +110,8 @@ export function SlideToConfirm({ label, onConfirm, pendingLabel, doneLabel, disa
           <Spinner size="sm" tone="current" label={pendingLabel} />
         ) : (
           <span className="ds-slide__chevrons">
-            <ChevronIcon direction={sign < 0 ? 'left' : 'right'} />
-            <ChevronIcon direction={sign < 0 ? 'left' : 'right'} />
+            <ChevronIcon direction="end" />
+            <ChevronIcon direction="end" />
           </span>
         )}
       </span>

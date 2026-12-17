@@ -1,8 +1,10 @@
+import { useChevronDirection, type ChevronDirection } from './useChevronDirection';
 import { View } from 'react-native';
 import { useTheme } from '../theme/context';
 
 /** A thin chevron drawn as the corner of a rotated box, pointing right, down or left */
-export function ChevronIcon({ direction = 'right', color }: { direction?: 'right' | 'down' | 'left'; color?: string }) {
+export function ChevronIcon({ direction: toward = 'end', color }: { direction?: ChevronDirection; color?: string }) {
+  const direction = useChevronDirection(toward);
   const { colors } = useTheme();
   // 1.5 matches the web icon's 2px stroke drawn at 16px
   const stroke = 1.5;

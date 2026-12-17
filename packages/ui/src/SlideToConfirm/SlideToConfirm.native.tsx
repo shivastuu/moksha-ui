@@ -135,9 +135,9 @@ export function SlideToConfirm({ label, onConfirm, pendingLabel, doneLabel, disa
           <Spinner size="sm" />
         ) : (
           <View style={{ flexDirection: 'row' }}>
-            <ChevronIcon direction={sign < 0 ? 'left' : 'right'} color={colors.primary} />
+            <ChevronIcon direction="end" color={colors.primary} />
             <View style={{ marginLeft: -9, opacity: 0.45 }}>
-              <ChevronIcon direction={sign < 0 ? 'left' : 'right'} color={colors.primary} />
+              <ChevronIcon direction="end" color={colors.primary} />
             </View>
           </View>
         )}

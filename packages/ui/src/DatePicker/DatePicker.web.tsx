@@ -57,7 +57,7 @@ export function DatePicker({ label, value, defaultValue = '', onValueChange, min
           <CalendarIcon />
         </button>
       </div>
-      <Popover anchor={anchor} open={open} onClose={() => setOpen(false)} accessibilityLabel={region.messages.choose.replace('{x}', () => label)} align="start">
+      <Popover anchor={anchor} open={open} onClose={() => setOpen(false)} accessibilityLabel={region.messages.choose.replace('{x}', () => label)} align="center">
         <Calendar
           locale={locale}
           selected={selected}

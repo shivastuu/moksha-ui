@@ -14,7 +14,7 @@ Keep `/international` isolated. It imports IBAN specifications and full phone me
 
 The registry measures each minified ESM component together with ThemeProvider and createTheme, excluding React and React Native. Added bytes subtract the gzipped provider-only baseline. Gzip is non-additive, so these numbers are comparisons for this build configuration. Web CSS emitted at render time is measured separately by the SSR test. Simple components have a 3 KiB incremental cap. Larger composed controls have individual caps in `scripts/check-catalog.mjs`. A separate check covers total Button size. CI also inspects both Expo production maps and resolves exports using Metro without Expo aliases.
 
-Timing benchmarks and a Lighthouse target of 95 are diagnostics. Per-component gzip limits, compiler checks and browser regressions fail verification. The browser suite covers eight components in two color schemes with axe and pixel comparisons, plus interactive checks across the catalog. Native renderer tests and Metro exports do not cover VoiceOver, TalkBack or physical device behavior.
+Timing benchmarks and a Lighthouse target of 95 are diagnostics. Per-component gzip limits, compiler checks and browser regressions fail verification. The browser suite covers nine components in two color schemes with axe and pixel comparisons. It also checks layout across the catalog at 320, 360, 720 and 1320 pixels, including RTL, field alignment and calendar geometry. Native renderer tests and Metro exports do not cover VoiceOver, TalkBack or physical device behavior.
 
 ## Roadmap
 

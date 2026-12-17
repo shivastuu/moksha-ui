@@ -5,6 +5,7 @@ import { Press } from '../motion/Press.native';
 import { useReducedMotion } from '../motion/useReducedMotion.native';
 import { Surface } from '../Surface/Surface.native';
 import { surfaceColors } from '../Surface/Surface.shared';
+import { useRegion } from '../locales/context';
 import { useTheme } from '../theme/context';
 import { fontFor, textStyleFor } from '../theme/textStyle';
 import { textTones } from '../utils/tones';
@@ -13,6 +14,7 @@ import { tabItem, type TabBarProps } from './TabBar.shared';
 
 /** A floating glass bar of icons for an app's main sections. A raised pill springs to the one you're on */
 export function TabBar({ items, value, defaultValue, onValueChange, accessibilityLabel = 'Main', testID }: TabBarProps) {
+  const rtl = useRegion().direction === 'rtl';
   const theme = useTheme();
   const { colors, motion, radius, shadows } = theme;
   const [selected, setSelected] = useControllableState(value, defaultValue ?? items[0]?.value ?? '', onValueChange);
@@ -40,13 +42,14 @@ export function TabBar({ items, value, defaultValue, onValueChange, accessibilit
           <Animated.View
             style={{
               position: 'absolute',
+              start: 0,
               top: 0,
               bottom: 0,
               width: segment,
               borderRadius: radius.full,
               backgroundColor: colors.surfaceRaised,
               boxShadow: `${shadows.sm}, 0px 0px 0px 1px ${surfaceColors(colors).edge}`,
-              transform: [{ translateX: Animated.multiply(position, segment) }],
+              transform: [{ translateX: Animated.multiply(position, rtl ? -segment : segment) }],
             }}
           />
         ) : null}
@@ -68,7 +71,7 @@ export function TabBar({ items, value, defaultValue, onValueChange, accessibilit
               <View style={{ height: tabItem.icon, justifyContent: 'center' }}>
                 {item.icon(color)}
                 {item.badge ? (
-                  <View style={{ position: 'absolute', top: -7, left: 17 }}>
+                  <View style={{ position: 'absolute', top: -7, start: 17 }}>
                     <Badge count={item.badge} />
                   </View>
                 ) : null}

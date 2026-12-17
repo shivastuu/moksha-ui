@@ -52,7 +52,7 @@ export function Calendar({ locale, selected, start, today, min, max, weekStartsO
     <div className="ds-calendar" dir={region.direction} lang={locale}>
       <div className="ds-calendar__header">
         <button type="button" className="ds-calendar__nav ds-press ds-press--object" aria-label={region.messages.previous} disabled={!!min && monthIndex(focus) <= monthIndex(min)} onClick={() => go(addMonths(focus, -1))}>
-          <ChevronIcon direction={rtl ? 'right' : 'left'} />
+          <ChevronIcon direction="start" />
         </button>
         <span id={titleId} className="ds-calendar__title" aria-live="polite">
           {labels.heading(focus)}
@@ -64,7 +64,7 @@ export function Calendar({ locale, selected, start, today, min, max, weekStartsO
           disabled={!!max && monthIndex(focus) >= monthIndex(max)}
           onClick={() => go(addMonths(focus, 1))}
         >
-          <ChevronIcon direction={rtl ? 'left' : 'right'} />
+          <ChevronIcon direction="end" />
         </button>
       </div>
       <table ref={grid} className="ds-calendar__grid" role="grid" aria-labelledby={titleId} onKeyDown={onKeyDown}>
