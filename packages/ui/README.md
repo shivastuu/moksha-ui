@@ -17,6 +17,12 @@ npm install @moksha-ui/core
 
 Needs React 19. On native, React Native 0.87 or newer with the New Architecture: gradients use `backgroundImage`, which drops its `experimental_` prefix in 0.87, and shadows use `boxShadow`.
 
+## Regional settings and starter tools
+
+The repository build includes `MokshaProvider` for shared locale, currency, direction, time zone and system appearance. Load built-in message packs from `@moksha-ui/core/locales/en`, `/locales/de` or `/locales/ar`. Exact string limits are supported by `validateForm` in `@moksha-ui/core/forms`. Full phone and IBAN validators live in `@moksha-ui/core/international`.
+
+After installing the build, use `npx moksha-ui doctor` to inspect a project and `npx moksha-ui add payment-flow` for an editable example. See the [guide](https://github.com/shivastuu/moksha-ui/blob/main/docs/global.md) for the studio, templates, CLI, MCP and migration instructions.
+
 ## Platform imports and shared themes
 
 The root import still works. For a predictable dependency graph, import the components you use directly. These paths are available in the repository build and require the next package release.

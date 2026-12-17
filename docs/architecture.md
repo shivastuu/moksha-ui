@@ -2,7 +2,7 @@
 
 ## One theme, separate renderers
 
-Use a single `@moksha-ui/tokens` definition. The default export condition targets web and `react-native` selects native implementations. Direct imports minimize what Metro has to traverse. ESM-aware web builds can remove unused root exports. The build generates group modules from the export map. `/forms`, `/charts`, `/blocks`, `/icons` and `/hooks` share the same React contexts. Icon components are low-level primitives. Native CheckIcon and CopyIcon require explicit color props, and CopyIcon also needs a background.
+Use a single `@moksha-ui/tokens` definition. The default export condition targets web and `react-native` selects native implementations. Direct imports minimize what Metro has to traverse. ESM-aware web builds can remove unused root exports. The build generates group modules from the export map. `/forms`, `/charts`, `/blocks`, `/icons` and `/hooks` share the same React contexts. Icon components are low-level primitives. Native CheckIcon and CopyIcon inherit the theme text color. CopyIcon accepts a native background override for the overlapping sheets.
 
 Keep `/international` isolated. It imports IBAN specifications and full phone metadata. The packages are installed alongside core but ordinary components never import them. The three language packs are independently addressable. The default English messages support incremental adoption.
 

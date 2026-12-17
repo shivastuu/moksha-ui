@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View, useWindowDimensions, type HostInstance } from 'react-native';
+import { useRegion } from '../locales/context';
 import { Motion } from '../motion/Motion.native';
 import { placeFloating, type FloatingAlign, type FloatingSide, type Rect } from '../utils/floating';
 import type { Anchor } from './Popover.shared';
@@ -18,6 +19,8 @@ interface FloatingProps {
 
 /** A panel in a transparent Modal, so no ScrollView clips it, placed next to its anchor measured in the window */
 export function Floating({ anchor, open, onClose, side = 'bottom', align = 'start', label, role, testID, children }: FloatingProps) {
+  const { direction } = useRegion();
+  const placement = direction === 'rtl' && align !== 'center' ? align === 'start' ? 'end' : 'start' : align;
   const window = useWindowDimensions();
   const [box, setBox] = useState<Rect>();
   const [size, setSize] = useState<{ width: number; height: number }>();
@@ -30,7 +33,7 @@ export function Floating({ anchor, open, onClose, side = 'bottom', align = 'star
     (anchor.current as HostInstance | null)?.measureInWindow((x, y, width, height) => setBox({ x, y, width, height }));
   }, [open, anchor]);
 
-  const place = box && size ? placeFloating(box, size, window, side, align) : undefined;
+  const place = box && size ? placeFloating(box, size, window, side, placement) : undefined;
   return (
     <Modal visible={open} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={StyleSheet.absoluteFill} />
@@ -43,7 +46,7 @@ export function Floating({ anchor, open, onClose, side = 'bottom', align = 'star
         accessibilityLabel={label}
         onLayout={(event) => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}
         // Hidden until placed, so it never flashes in the corner
-        style={{ position: 'absolute', left: place?.x ?? 0, top: place?.y ?? 0, maxWidth: window.width - 16, opacity: place ? 1 : 0 }}
+        style={{ direction, position: 'absolute', left: place?.x ?? 0, top: place?.y ?? 0, maxWidth: window.width - 16, opacity: place ? 1 : 0 }}
       >
         {place ? (
           <Motion preset="scaleIn" spring="smooth">

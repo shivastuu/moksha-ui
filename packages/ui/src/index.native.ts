@@ -27,7 +27,7 @@ export { Motion, Stagger } from './motion/Motion.native';
 export { useReducedMotion } from './motion/useReducedMotion.native';
 export type { MotionPreset, MotionProps, StaggerProps } from './motion/motion.shared';
 export { AutoForm } from './AutoForm/AutoForm.native';
-export { defineFields, validateForm } from './AutoForm/AutoForm.shared';
+export { defineFields, validateForm } from './AutoForm/validation';
 export type { AutoFormField, AutoFormProps, FormErrors, FormValues } from './AutoForm/AutoForm.shared';
 export { Banner } from './Banner/Banner.native';
 export type { BannerProps, BannerTone } from './Banner/Banner.shared';

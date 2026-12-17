@@ -22,7 +22,7 @@ export function writeGroups(paths) {
         "export { useTheme } from './theme/context.js';",
         "export { useSnackbar } from './Snackbar/Snackbar.shared.js';"
       );
-      if (group === 'forms') lines.push("export { defineFields, validateForm } from './AutoForm/AutoForm.shared.js';");
+      if (group === 'forms') lines.push("export { defineFields, validateForm } from './AutoForm/validation.js';");
       const source = lines.join('\n') + '\n';
       writeFileSync('lib/module/' + group + '.' + ext + '.js', source);
       writeFileSync('lib/typescript/src/' + group + '.' + ext + '.d.ts', source);
