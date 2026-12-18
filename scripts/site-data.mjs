@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -35,3 +36,4 @@ const inline = document.replace(/<link rel="stylesheet"[^>]*href="\.\/assets\/([
   (_, stylesheet) => '<style>' + readFileSync(join('apps/docs/dist/assets', stylesheet), 'utf8') + '</style>');
 if (inline === document) throw new Error('Missing landing page stylesheet');
 writeFileSync(page, inline);
+execFileSync('zip', ['-q', '-j', 'apps/docs/dist/moksha-figma.zip', ...['manifest.json', 'code.js', 'ui.html', 'README.md'].map(file => 'tools/figma/' + file)]);
