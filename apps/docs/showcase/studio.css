@@ -28,6 +28,7 @@
 @media(max-width:700px){.studio>main{grid-template-columns:minmax(0,1fr);gap:16px}.studio>header{font-size:12px}.studio aside{position:static;max-height:none}.studio .canvas{padding:16px 6px;min-height:190px}.studio .sample{padding:24px 10px}.studio h1{max-width:100%}}
 .studio-nav{display:flex;flex-wrap:wrap;gap:6px;margin:18px auto 0;width:94%;max-width:1460px}
 .studio-nav button,.ranking button{background:transparent;border:0;color:inherit;cursor:pointer;font:inherit;border-radius:10px;padding:9px 15px;font-weight:550}
+.studio-nav button{line-height:22px}
 .studio-nav button:hover,.ranking button:hover{background:#e8ebf5}
 .studio-nav button[aria-pressed=true],.studio .kit-link{background:#4439c2;border-radius:10px;color:white;padding:9px 15px}
 .studio section{overflow-wrap:anywhere}

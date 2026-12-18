@@ -14,6 +14,7 @@ function color(value) {
 
 function readTokens(text) {
   const data = JSON.parse(text);
+  /** @type {{group:string, name:string, type:"COLOR"|"FLOAT", value:RGBA|number}[]} */
   const tokens = [];
   for (const group of ['light','dark','spacing','radius','fontSize','control']) {
     for (const name of Object.keys(data[group] || {})) {
@@ -95,7 +96,9 @@ async function syncKit(text) {
         node.setBoundVariable('height', refs['layout/control/height']);
         node.setBoundVariable('paddingLeft', refs['layout/spacing/md']);
         node.setBoundVariable('paddingRight', refs['layout/spacing/md']);
-        for (const corner of ['topLeftRadius','topRightRadius','bottomLeftRadius','bottomRightRadius'])
+        /** @type {VariableBindableNodeField[]} */
+        const corners = ['topLeftRadius','topRightRadius','bottomLeftRadius','bottomRightRadius'];
+        for (const corner of corners)
           node.setBoundVariable(corner, refs['layout/control/radius']);
         node.fills = paint(group, bg);
         if (bg === 'background') node.strokes = paint(group, 'border');
