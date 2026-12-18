@@ -194,3 +194,13 @@ export { formatMoney, isValidAmount, toMinorUnits, type MoneyOptions } from './i
 export { MokshaProvider } from './locales/MokshaProvider.web';
 export { useRegion, type Region, type MokshaProviderProps } from './locales/context';
 export type { Messages } from './locales/en';
+export { Combobox } from './Combobox/Combobox.web';
+export type { ComboOption, ComboboxProps } from './Combobox/Combobox.shared';
+export { CommandPalette } from './CommandPalette/CommandPalette.web';
+export type { CommandPaletteProps } from './CommandPalette/CommandPalette.shared';
+export { DateRangePicker } from './DateRangePicker/DateRangePicker.web';
+export type { DateRange, DateRangePickerProps } from './DateRangePicker/DateRangePicker.shared';
+export { DataTable } from './DataTable/DataTable.web';
+export type { DataRow, DataColumn, DataTableProps } from './DataTable/DataTable.shared';
+export { VirtualizedList } from './VirtualizedList/VirtualizedList.web';
+export type { VirtualItem, VirtualizedListProps } from './VirtualizedList/VirtualizedList.shared';

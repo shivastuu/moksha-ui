@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+body{background:var(--figma-color-bg);color:var(--figma-color-text);font:13px/1.5 Inter,system-ui;margin:18px}
+h1{font-size:19px;margin:0}
+textarea,button{font:inherit;width:100%;border-radius:8px;box-sizing:border-box;padding:10px}
+textarea{background:var(--figma-color-bg-secondary);color:inherit;border:1px solid var(--figma-color-border);font:12px/1.4 monospace;resize:none;margin:8px 0}
+button{border:none;background:#5046e5;color:white;font-weight:600;cursor:pointer}
+</style>
+<h1>Moksha UI</h1>
+<p>Paste Figma tokens from Studio. Sync updates the linked variables in this file. It preserves your instances.</p>
+<label>Theme JSON<textarea id="tokens" rows="9" placeholder="Paste tokens here"></textarea></label>
+<button id="apply">Sync kit</button><p id="message" role="status"></p>
+<script>
+const button = document.getElementById('apply');
+const statusLine = document.getElementById('message');
+button.onclick = () => {
+  button.disabled = true;
+  statusLine.textContent = 'Applying theme…';
+  parent.postMessage({pluginMessage:document.getElementById('tokens').value}, '*');
+};
+onmessage = event => {
+  button.disabled = false;
+  statusLine.textContent = event.data.pluginMessage;
+};
+</script>

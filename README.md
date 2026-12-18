@@ -14,9 +14,9 @@ The same component API and design tokens, with native rendering on each platform
 
 </div>
 
-[Regional settings and developer tools](docs/global.md) · [Architecture and roadmap](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Studio, Figma and app templates](docs/studio.md) · [Regional settings and developer tools](docs/global.md) · [Architecture and roadmap](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
-The repository build includes a 71-entry component studio, theme exports, a project CLI, seven starter flows and a local MCP server. New paths and tools require the next manual release or a local package build.
+The repository build includes a 76-entry component studio, theme exports, a project CLI, eleven recipes including four starter apps and a local MCP server. New paths and tools require the next manual release or a local package build.
 
 <p align="center"><img src="docs/images/balance-card.png" width="520" alt="A glass balance card on a dark stage lit in the brand color: available balance ₹ 37,080.00 with small currency and decimals, a green '₹12,500 today' chip, and round Add money, Send and Scan & pay buttons" /></p>
 

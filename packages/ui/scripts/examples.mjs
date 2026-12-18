@@ -7,6 +7,13 @@ const people = [{ name: 'Mina Park' }, { name: 'Alex Morgan' }];
 const wrapping = { children: '$text' };
 
 export const examples = {
+  DataTable: { label: 'Accounts', columns: [{ key: 'name', label: 'Account', sortable: true }, { key: 'total', label: 'Orders', numeric: true, sortable: true }],
+    rows: [{ id: '1', name: 'Aster', total: 12 }, { id: '2', name: 'Orbit', total: 4 }, { id: '3', name: 'Vale', total: 18 }] },
+  VirtualizedList: { label: 'Transfers', height: 192, items: Array.from({ length: 60 }, (_, i) => ({ id: String(i), label: 'Transfer #' + (401 + i) })) },
+  Combobox: { label: 'City', placeholder: 'Find a city', options: ['Bengaluru', 'Berlin', 'London', 'Tokyo'].map(label => ({ label, value: label })) },
+  DateRangePicker: { startLabel: 'From', endLabel: 'Until', defaultValue: { start: '2026-05-18', end: '2026-05-25' } },
+  CommandPalette: { title: 'Quick actions', label: 'Search actions', open: true, onClose: '$close', onCommand: '$action',
+    commands: [{ label: 'Send money', value: 'send', keywords: 'pay transfer' }, { label: 'View statement', value: 'statement' }] },
   Button: { children: 'Continue', variant: 'primary', disabled: false, onPress: '$action' },
   Text: { children: 'Welcome back', variant: 'heading' },
   IconButton: { icon: '$icon', accessibilityLabel: 'Add account', onPress: '$action' },

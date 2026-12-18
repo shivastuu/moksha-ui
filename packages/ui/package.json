@@ -390,6 +390,31 @@
       "react-native": "./lib/module/locales/MokshaProvider.native.js",
       "default": "./lib/module/locales/MokshaProvider.web.js"
     },
+    "./Combobox": {
+      "types": "./lib/typescript/src/Combobox/Combobox.web.d.ts",
+      "react-native": "./lib/module/Combobox/Combobox.native.js",
+      "default": "./lib/module/Combobox/Combobox.web.js"
+    },
+    "./CommandPalette": {
+      "types": "./lib/typescript/src/CommandPalette/CommandPalette.web.d.ts",
+      "react-native": "./lib/module/CommandPalette/CommandPalette.native.js",
+      "default": "./lib/module/CommandPalette/CommandPalette.web.js"
+    },
+    "./DateRangePicker": {
+      "types": "./lib/typescript/src/DateRangePicker/DateRangePicker.web.d.ts",
+      "react-native": "./lib/module/DateRangePicker/DateRangePicker.native.js",
+      "default": "./lib/module/DateRangePicker/DateRangePicker.web.js"
+    },
+    "./DataTable": {
+      "types": "./lib/typescript/src/DataTable/DataTable.web.d.ts",
+      "react-native": "./lib/module/DataTable/DataTable.native.js",
+      "default": "./lib/module/DataTable/DataTable.web.js"
+    },
+    "./VirtualizedList": {
+      "types": "./lib/typescript/src/VirtualizedList/VirtualizedList.web.d.ts",
+      "react-native": "./lib/module/VirtualizedList/VirtualizedList.native.js",
+      "default": "./lib/module/VirtualizedList/VirtualizedList.web.js"
+    },
     "./theme": {
       "types": "./lib/typescript/src/theme/index.d.ts",
       "react-native": "./lib/module/theme/index.native.js",

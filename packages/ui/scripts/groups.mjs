@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 
 // Emit narrow platform barrels so Metro doesn't traverse the entire component library.
 export const groups = {
-  forms: ['AutoForm', 'TextField', 'AmountField', 'PhoneField', 'AccountNumberField', 'OtpField', 'DatePicker', 'Select', 'Checkbox', 'SearchField', 'TextArea'],
+  forms: ['Combobox', 'DateRangePicker', 'AutoForm', 'TextField', 'AmountField', 'PhoneField', 'AccountNumberField', 'OtpField', 'DatePicker', 'Select', 'Checkbox', 'SearchField', 'TextArea'],
   charts: ['Sparkline', 'ProgressRing', 'ProgressBar', 'StatCard'],
   hooks: ['useReducedMotion'],
   blocks: ['BankCard', 'Receipt', 'CardStack', 'TransactionRow', 'StatCard', 'PromoBanner', 'SlideToConfirm'],
