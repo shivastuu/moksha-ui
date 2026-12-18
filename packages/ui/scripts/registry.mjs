@@ -14,7 +14,7 @@ const entry = program.getSourceFile(pkg.types);
 const exported = checker.getExportsOfModule(checker.getSymbolAtLocation(entry));
 const doc = symbol => ts.displayPartsToString(symbol.getDocumentationComment(checker));
 
-async function measure(name, native, source = name) {
+async function measure(name, native, source = name, modules) {
   const path = source ? '@moksha-ui/core/' + source : '@moksha-ui/core';
   const contents = "export { ThemeProvider, createTheme } from '@moksha-ui/core/theme';" +
     (name && name !== 'ThemeProvider' ? "export { " + name + " } from '" + path + "';" : '');
@@ -26,9 +26,16 @@ async function measure(name, native, source = name) {
       throw new Error(path + ' loaded ' + file);
     }
   }
+  if (modules) {
+    const output = Object.values(result.metafile.outputs)[0];
+    modules[native ? 'native' : 'web'] = Object.entries(output.inputs)
+      .filter(([, stats]) => stats.bytesInOutput > 0)
+      .map(([path, stats]) => ({ path: path.replace(/^lib\/module\//, ''), bytes: stats.bytesInOutput }))
+      .sort((a, b) => b.bytes - a.bytes);
+  }
   return gzipSync(result.outputFiles[0].contents).length;
 }
-const sizes = (name, source) => Promise.all([measure(name, false, source), measure(name, true, source)]);
+const sizes = (name, source, modules) => Promise.all([measure(name, false, source, modules), measure(name, true, source, modules)]);
 function promptFor(name, props, rules) {
   return [
     'Build a React 19 and React Native example with ' + name + ' from @moksha-ui/core/' + name + '.',
@@ -52,7 +59,8 @@ for (const key of Object.keys(pkg.exports).filter(k => /^\.\/[A-Z]/.test(k)).sor
   const defaults = examples[name];
   if (!defaults) throw new Error('Missing example for ' + name);
   for (const p of props) if (p.required && !(p.name in defaults)) throw new Error(name + ' requires ' + p.name);
-  const [web, native] = await sizes(name);
+  const modules = {};
+  const [web, native] = await sizes(name, name, modules);
   const imports = [{ source: '@moksha-ui/core/' + name, web, native }];
   const paths = ['', ...Object.keys(groups).filter(key => groups[key].includes(name))];
   for (const path of paths) {
@@ -69,7 +77,7 @@ for (const key of Object.keys(pkg.exports).filter(k => /^\.\/[A-Z]/.test(k)).sor
   components.push({ name, description: doc(checker.getAliasedSymbol(symbol)), props, defaults, accessibility,
     platforms: { web: pkg.exports[key].default, native: pkg.exports[key]['react-native'] },
     bytesGzip: { web, native, addedWeb: Math.max(0, web - base[0]), addedNative: Math.max(0, native - base[1]) },
-    imports, prompt: promptFor(name, props, accessibility), example: exampleSource(name, defaults) });
+    modules, imports, prompt: promptFor(name, props, accessibility), example: exampleSource(name, defaults) });
 }
 
 mkdirSync('lib/registry', { recursive: true });

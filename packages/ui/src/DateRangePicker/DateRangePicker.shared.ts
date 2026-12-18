@@ -1,3 +1,5 @@
+'use client';
+
 import type { DatePickerProps } from '../DatePicker/DatePicker.shared';
 import { useControllableState } from '../utils/useControllableState';
 

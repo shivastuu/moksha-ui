@@ -5,6 +5,7 @@ import { regions, studioTheme, templates, type Template } from '../../shared/Stu
 import { AssistantGuide, Bundles, Copy, TemplateTools } from './Workbench';
 import catalog from '../../../packages/ui/lib/registry/components.json';
 import { exampleSource } from '../../../packages/ui/scripts/examples.mjs';
+import { Inspector } from './Inspector';
 import './studio.css';
 
 type Item = typeof catalog[number];
@@ -181,6 +182,7 @@ export function Studio({ initial }: { initial: string }) {
         <div className="stats">Added gzip size · Web {sizes(bytes.addedWeb)} · Native {sizes(bytes.addedNative)}</div>
         <div className="tools"><strong>Live props</strong><button onClick={() => setDraft(pretty(item.defaults))}>Reset</button><Copy label="Copy TSX" value={code} /></div>
         <textarea aria-label="Edit props as JSON" spellCheck={false} rows={8} value={draft} onChange={e => setDraft(e.target.value)} />
+        <Inspector key={item.name + draft + JSON.stringify(settings) + mobile} theme={theme} />
         <details><summary>Source and installation</summary><pre>npm install @moksha-ui/core @moksha-ui/tokens</pre><pre>{code}</pre>
           <p>New exports require a build of this branch until the next manual release.</p></details>
         <details open><summary>Props · {item.props.length}</summary>

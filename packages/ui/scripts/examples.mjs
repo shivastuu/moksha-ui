@@ -7,7 +7,7 @@ const people = [{ name: 'Mina Park' }, { name: 'Alex Morgan' }];
 const wrapping = { children: '$text' };
 
 export const examples = {
-  DataTable: { label: 'Accounts', columns: [{ key: 'name', label: 'Account', sortable: true }, { key: 'total', label: 'Orders', numeric: true, sortable: true }],
+  DataTable: { label: 'Accounts', pageSize: 2, columns: [{ key: 'name', label: 'Account', sortable: true }, { key: 'total', label: 'Orders', numeric: true, sortable: true }],
     rows: [{ id: '1', name: 'Aster', total: 12 }, { id: '2', name: 'Orbit', total: 4 }, { id: '3', name: 'Vale', total: 18 }] },
   VirtualizedList: { label: 'Transfers', height: 192, items: Array.from({ length: 60 }, (_, i) => ({ id: String(i), label: 'Transfer #' + (401 + i) })) },
   Combobox: { label: 'City', placeholder: 'Find a city', options: ['Bengaluru', 'Berlin', 'London', 'Tokyo'].map(label => ({ label, value: label })) },

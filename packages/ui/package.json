@@ -415,6 +415,11 @@
       "react-native": "./lib/module/VirtualizedList/VirtualizedList.native.js",
       "default": "./lib/module/VirtualizedList/VirtualizedList.web.js"
     },
+    "./useBreakpoint": {
+      "types": "./lib/typescript/src/utils/useBreakpoint.web.d.ts",
+      "react-native": "./lib/module/utils/useBreakpoint.native.js",
+      "default": "./lib/module/utils/useBreakpoint.web.js"
+    },
     "./theme": {
       "types": "./lib/typescript/src/theme/index.d.ts",
       "react-native": "./lib/module/theme/index.native.js",

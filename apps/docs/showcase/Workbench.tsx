@@ -78,6 +78,11 @@ export function Bundles({ item, select }: { item: Item; select: (c: Item) => voi
         <b title={path[platform] + ' bytes'}>{sizes(path[platform])}</b></div>)}
       <div className="tools"><Copy label="Copy direct import" value={"import { " + item.name + " } from '@moksha-ui/core/" + item.name + "';"} /></div>
     </div>
+    <details><summary>Included modules · {item.modules[platform].length}</summary>
+      <p>Direct import plus theme, after tree shaking. Each row shows minified bytes before gzip.</p>
+      <div className="import-cost">{item.modules[platform].map(m =>
+        <div key={m.path}><span>{m.path}</span><b>{m.bytes.toLocaleString()} B</b></div>)}</div>
+    </details>
     <p>Each import above includes ThemeProvider and createTheme. The ranking below can subtract that baseline.
       Shared code makes these measurements non-additive. Metro and production apps can produce different sizes.</p>
     <input className="filter" type="search" aria-label="Filter sizes" placeholder="Filter components" value={query} onChange={e => search(e.target.value)} />

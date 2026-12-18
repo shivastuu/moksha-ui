@@ -14,7 +14,7 @@ The same component API and design tokens, with native rendering on each platform
 
 </div>
 
-[Studio, Figma and app templates](docs/studio.md) · [Regional settings and developer tools](docs/global.md) · [Architecture and roadmap](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Release and compatibility guide](docs/release.md) · [Studio, Figma and app templates](docs/studio.md) · [Regional settings and developer tools](docs/global.md) · [Architecture and roadmap](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 The repository build includes a 76-entry component studio, theme exports, a project CLI, eleven recipes including four starter apps and a local MCP server. New paths and tools require the next manual release or a local package build.
 

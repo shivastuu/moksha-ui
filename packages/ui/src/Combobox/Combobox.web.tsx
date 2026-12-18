@@ -19,7 +19,7 @@ const css = `
 /** Search a list by label or keyword, then choose with the keyboard or pointer. */
 export function Combobox(props: ComboboxProps) {
   const id = useId();
-  const { open, text, active, enabled, found, search, move, choose, value } = useChoices(props);
+  const { status, open, text, active, enabled, found, search, move, choose, value } = useChoices(props);
   const focused = open && active ? id + '-' + found.indexOf(active) : undefined;
   useEffect(() => {
     if (focused) document.getElementById(focused)?.scrollIntoView?.({ block: 'nearest' });
@@ -35,7 +35,10 @@ export function Combobox(props: ComboboxProps) {
         onKeyDown={event => {
           if (event.nativeEvent.isComposing) return;
           const key = event.key;
-          if (key === 'ArrowDown' || key === 'ArrowUp') {
+          if (open && enabled.length && (key === 'Home' || key === 'End')) {
+            event.preventDefault();
+            move(enabled[key === 'Home' ? 0 : enabled.length - 1]!.value);
+          } else if (key === 'ArrowDown' || key === 'ArrowUp') {
             event.preventDefault();
             if (!open) search('');
             if (active && (open || key === 'ArrowUp')) {
@@ -50,12 +53,12 @@ export function Combobox(props: ComboboxProps) {
             if (!props.autoFocus) event.preventDefault();
           }
         }} />
-      {open && <div id={id + '-list'} role="listbox" aria-label={props.label}>
+      {open && <div id={id + '-list'} role="listbox" aria-busy={props.loading} aria-label={props.label}>
         {found.map((item, i) => <div key={item.value} id={id + '-' + i} role="option"
           aria-selected={value === item.value} aria-disabled={item.disabled} data-active={item === active || undefined}
           onMouseDown={event => event.preventDefault()} onMouseMove={() => { if (!item.disabled) move(item.value); }} onClick={() => choose(item)}>{item.label}</div>)}
       </div>}
-      {open && !found.length && <div role="status">{props.emptyLabel ?? 'No results'}</div>}
+      {open && !found.length && <div role="status">{status}</div>}
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 export const groups = {
   forms: ['Combobox', 'DateRangePicker', 'AutoForm', 'TextField', 'AmountField', 'PhoneField', 'AccountNumberField', 'OtpField', 'DatePicker', 'Select', 'Checkbox', 'SearchField', 'TextArea'],
   charts: ['Sparkline', 'ProgressRing', 'ProgressBar', 'StatCard'],
-  hooks: ['useReducedMotion'],
+  hooks: ['useReducedMotion', 'useBreakpoint'],
   blocks: ['BankCard', 'Receipt', 'CardStack', 'TransactionRow', 'StatCard', 'PromoBanner', 'SlideToConfirm'],
   icons: ['CheckIcon', 'ChevronIcon', 'CopyIcon', 'SearchIcon'],
 };
@@ -18,6 +18,11 @@ export function writeGroups(paths) {
         return "export { " + name + " } from './" + path + ".js';";
       });
       if (group === 'hooks') lines.push(
+        "export { useChoices as useCombobox } from './Combobox/Combobox.shared.js';",
+        "export { useAsyncOptions } from './Combobox/useAsyncOptions.js';",
+        "export { useDataTable } from './DataTable/DataTable.shared.js';",
+        "export { useRange as useDateRange } from './DateRangePicker/DateRangePicker.shared.js';",
+        "export { breakpoints } from './utils/breakpoint.js';",
         "export { useRegion } from './locales/context.js';",
         "export { useTheme } from './theme/context.js';",
         "export { useSnackbar } from './Snackbar/Snackbar.shared.js';"

@@ -42,7 +42,37 @@ Select a component and adjust its example props before opening the AI guide. Cho
 
 Use the root import or a narrow path such as `@moksha-ui/core/DataTable`. The Studio contains runnable source for each component.
 
-- DataTable takes columns keyed to string or numeric fields and rows with unique string IDs. Use numeric sorting for raw numbers. For large data sets, page the rows before passing them in.
+- DataTable takes columns keyed to string or numeric fields and rows with unique string IDs. Use numeric sorting for raw numbers. Enable pagination for large datasets.
 - Combobox takes options with unique values and searchable labels or keywords. CommandPalette uses the same matching inside a controlled dialog. Bind your own launcher and shortcuts to avoid global key conflicts.
 - DateRangePicker works with inclusive ISO calendar dates. Selecting a start later than the previous end clears that end. Provide both labels, bounds and localized copy.
-- VirtualizedList expects unique IDs and fixed-height rows. The browser mounts the visible window plus three rows on either side. Native uses FlatList. Avoid nesting it in a same-direction ScrollView.
+- VirtualizedList expects unique IDs and known row heights. The browser mounts the visible window plus three rows on either side. Native uses FlatList. Avoid nesting it in a same-direction ScrollView.
+
+## Larger datasets and headless APIs
+
+Import `useCombobox`, `useAsyncOptions`, `useDataTable`, `useDateRange` and `useBreakpoint` from `@moksha-ui/core/hooks`. These hooks expose shared behavior for custom renderers. Supply the same labels and data as the built-in components. Custom renderers own focus handling, semantic roles and announcements.
+
+```tsx
+'use client';
+import { Combobox } from '@moksha-ui/core/Combobox';
+import { useAsyncOptions, useBreakpoint } from '@moksha-ui/core/hooks';
+import type { OptionLoader } from '@moksha-ui/core';
+
+const loadCities: OptionLoader = async (query, signal) => {
+  const response = await fetch('/api/cities?q=' + encodeURIComponent(query), { signal });
+  if (!response.ok) throw new Error('Search unavailable');
+  return response.json();
+};
+
+export function Cities() {
+  const search = useAsyncOptions(loadCities, 250);
+  const screen = useBreakpoint();
+  return <Combobox label="City" {...search} maxResults={screen === 'small' ? 10 : 30} />;
+}
+```
+
+Supply your own endpoint returning an array of unique `{label, value}` options. Use an absolute URL on native. Keep the loader reference stable. The hook debounces searches and aborts on changes, close and unmount. Results are already filtered by the server. Use `maxResults` to cap rendered suggestions. Screen widths below 600 use small, widths from 600 use medium and widths from 1024 use large. Web SSR starts small unless a server breakpoint is supplied.
+
+- **DataTable** accepts `pageSize` to sort locally before slicing. For server data pass `totalRows`, a one-based `page`, `pageSize`, `onPageChange`, `sort={{ key, desc }}` and `onSort`. Send one pre-sorted page as `rows`. Changing sort requests page 1. Keep the count stable while loading and discard stale responses in the application. Use plain decimal strings for precise numeric ordering.
+- **VirtualizedList** supports fixed `rowHeight` or a stable `getRowHeight(item, index)` returning positive heights including borders. Supply immutable items. Heights must be known in advance. Fixed rows avoid allocating an index. Variable rows build a prefix sum when data changes and use binary search on web.
+- **Inspector** checks the rendered browser example on demand. Rerun after interaction. The color table uses selected semantic token pairs. Its ratios do not cover transparency, layered backgrounds or every rendered state.
+- **Bundles** shows the modules retained by each direct import and the shared theme. Per-module contributions are minified bytes before gzip. The aggregate sizes are gzipped.
