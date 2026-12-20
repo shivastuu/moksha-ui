@@ -135,7 +135,7 @@ def check_engine(pw, url, engine):
     launcher = sample.get_by_role("button", name="Open CommandPalette")
     launcher.focus()
     launcher.press("Enter")
-    expect(page.get_by_role("combobox")).to_be_focused()
+    expect(sample.get_by_role("dialog").get_by_role("combobox", name="Search actions")).to_be_focused()
     page.keyboard.press("Escape")
     expect(page.get_by_role("dialog")).to_have_count(0)
     expect(launcher).to_be_focused()
