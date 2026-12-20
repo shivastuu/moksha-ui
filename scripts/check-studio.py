@@ -329,10 +329,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=site)) as se
     page.get_by_role("button", name="React Native", exact=True).click()
     page.get_by_label("Filter sizes").fill("DateRangePicker")
     page.locator(".ranking button").click()
-    expect(page.locator(".import-cost")).to_contain_text("@moksha-ui/core/DateRangePicker")
+    expect(page.locator("section > .import-cost").get_by_text("@moksha-ui/core/DateRangePicker", exact=True)).to_be_visible()
 
     page.get_by_text("Included modules", exact=False).click()
-    expect(page.locator(".import-cost").get_by_text("DateRangePicker/DateRangePicker.native.js", exact=True)).to_be_visible()
+    expect(page.locator("details .import-cost").get_by_text("DateRangePicker/DateRangePicker.native.js", exact=True)).to_be_visible()
     visit("assistant", "DataTable")
     page.get_by_label("Integration target").select_option("Next.js App Router")
     expect(page.locator(".prompt")).to_contain_text("Next.js App Router")
