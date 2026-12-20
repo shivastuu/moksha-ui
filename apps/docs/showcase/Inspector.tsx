@@ -22,8 +22,8 @@ export function Inspector({ theme }: { theme: ThemeDefinition }) {
       const result = await axe.run(sample, {
         runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa'] },
       });
-      setStatus('Last scan · ' + result.violations.length + ' rule violations, ' +
-        result.incomplete.length + ' rules to review manually');
+      setStatus('Last scan · ' + result.violations.length + ' rule violation' + (result.violations.length === 1 ? '' : 's') +
+        ', ' + result.incomplete.length + (result.incomplete.length === 1 ? ' rule' : ' rules') + ' to review manually');
       report([...result.violations, ...result.incomplete].map(rule =>
         rule.help + ' — ' + rule.nodes.map(node => node.target.join(' ')).join(', ')));
     } catch {
