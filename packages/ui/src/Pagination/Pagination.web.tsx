@@ -5,21 +5,21 @@ import { paginationCss } from './Pagination.css';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronIcon } from '../Icon/ChevronIcon.web';
 import { useControllableState } from '../utils/useControllableState';
-import { compactBelow, pageItems, type PaginationProps } from './Pagination.shared';
+import { visiblePages, type PaginationProps } from './Pagination.shared';
 
 /** Previous, numbered pages with ellipses, next. The current page is a filled pill that pops in */
 export function Pagination({ page, defaultPage = 1, onPageChange, pageCount, accessibilityLabel = 'Pagination', testID }: PaginationProps) {
   const [current, setCurrent] = useControllableState(page, defaultPage, onPageChange);
   const nav = useRef<HTMLElement>(null);
-  const [compact, setCompact] = useState(false);
+  const [width, setWidth] = useState(0);
 
-  // On a narrow screen, show one neighbour fewer on each side rather than run off the edge
   useLayoutEffect(() => {
     const element = nav.current;
-    if (!element || typeof ResizeObserver === 'undefined') {
-      return;
-    }
-    const observer = new ResizeObserver(([entry]) => setCompact(entry!.contentRect.width < compactBelow));
+    if (!element) return;
+    // ResizeObserver can deliver the initial width after the first frame.
+    setWidth(element.clientWidth);
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => setWidth(entry!.contentRect.width));
     observer.observe(element);
     return () => observer.disconnect();
   }, [pageCount]);
@@ -36,7 +36,7 @@ export function Pagination({ page, defaultPage = 1, onPageChange, pageCount, acc
             <ChevronIcon direction="start" className="ds-pagination__arrow" />
           </button>
         </li>
-        {pageItems(current, pageCount, compact ? 0 : 1).map((item) =>
+        {visiblePages(current, pageCount, width).map((item) =>
           typeof item === 'number' ? (
             <li key={item}>
               <button

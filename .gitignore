@@ -12,3 +12,4 @@ coverage/
 visual-results/
 *.moksha-backup
 .examples-*/
+apps/native-demo/studio.generated.json*

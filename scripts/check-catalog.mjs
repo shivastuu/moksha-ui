@@ -9,7 +9,7 @@ import { renderToString } from 'react-dom/server';
 import { Button, MokshaProvider, validateForm } from '@moksha-ui/core';
 import { components, registry } from '../packages/ui/bin/catalog.mjs';
 
-const limits = { AmountField: 4300, AutoForm: 8500, DatePicker: 6800, PhoneField: 3600, Receipt: 4900, Select: 4200, TransactionRow: 4300 };
+const limits = { Combobox: 3400, CommandPalette: 5100, DateRangePicker: 7200, AmountField: 4300, AutoForm: 8500, DatePicker: 6800, PhoneField: 3600, Receipt: 4900, Select: 4200, TransactionRow: 4300 };
 for (const { name, bytesGzip: size } of components) {
   const limit = limits[name] ?? 3072;
   assert(Math.max(size.addedWeb, size.addedNative) < limit, name + ' exceeded ' + limit + ' gzip bytes');

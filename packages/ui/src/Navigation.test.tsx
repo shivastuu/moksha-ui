@@ -38,6 +38,10 @@ describe('Pagination', () => {
     expect(screen.getAllByRole('button', { name: /^Page / })).toHaveLength(5);
     act(() => report(300));
     expect(screen.getAllByRole('button', { name: /^Page / }).map((button) => button.textContent)).toEqual(['1', '5', '12']);
+    act(() => report(200));
+    expect(screen.getAllByRole('button').map(button => button.getAttribute('aria-label'))).toEqual(['Previous page', 'Page 5', 'Next page']);
+    act(() => report(400));
+    expect(screen.getAllByRole('button', { name: /^Page / })).toHaveLength(5);
     vi.unstubAllGlobals();
   });
 

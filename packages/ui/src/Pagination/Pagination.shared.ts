@@ -34,3 +34,11 @@ export function pageItems(page: number, count: number, siblings = 1): PageItem[]
     ...end,
   ];
 }
+
+/** Keep both arrows and the current page in narrow cards. Width 0 means unmeasured. */
+export function visiblePages(page: number, count: number, width: number): PageItem[] {
+  const slots = width > 0 && width < compactBelow ? 0 : 1;
+  const items = pageItems(page, count, slots);
+  const required = items.reduce<number>((sum, item) => sum + (typeof item === 'number' ? 36 : 24) + 4, 76);
+  return width > 0 && width < required ? [page] : items;
+}

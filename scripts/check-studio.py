@@ -102,9 +102,55 @@ def check_calendar(page, sample):
     expect(field.locator("button")).to_be_focused()
 
 
+def check_engine(pw, url, engine):
+    # Pixel baselines stay Chromium-specific. Exercise behavior and geometry in each engine.
+    browser = getattr(pw, engine).launch()
+    page = browser.new_page(viewport={"width": 360, "height": 800}, reduced_motion="reduce")
+    page.set_default_timeout(12000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(url) else route.abort())
+    sample = page.locator(".sample")
+    page.goto(url + "?studio=DatePicker")
+    sample.wait_for()
+    for width, scheme in [(360, "dark"), (1280, "light")]:
+        page.set_viewport_size({"width": width, "height": 900})
+        page.get_by_label("Color mode").select_option(scheme)
+        expect(page.locator(".canvas [data-ds-scheme]").first).to_have_attribute("data-ds-scheme", scheme)
+        sample.scroll_into_view_if_needed()
+        check_layout(sample, "DatePicker", width)
+        check_calendar(page, sample)
+    page.goto(url + "?studio=Combobox")
+    field = sample.get_by_role("combobox")
+    field.fill("be")
+    field.press("End")
+    field.press("Enter")
+    expect(field).to_have_value("Berlin")
+    page.goto(url + "?studio=DataTable")
+    sample.get_by_role("button", name="Next page").click()
+    expect(sample.get_by_role("status")).to_have_text("Page 2 of 2")
+    sample.get_by_role("button", name="Orders").click()
+    expect(sample.locator("tbody tr").first).to_contain_text("Orbit")
+    page.goto(url + "?studio=CommandPalette")
+    launcher = sample.get_by_role("button", name="Open CommandPalette")
+    launcher.focus()
+    launcher.press("Enter")
+    expect(sample.get_by_role("dialog").get_by_role("combobox", name="Search actions")).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(page.get_by_role("dialog")).to_have_count(0)
+    expect(launcher).to_be_focused()
+    assert not errors, (engine, errors)
+    browser.close()
+    print(engine, "date field, calendar, search, paging and focus checks passed")
+
+
 with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=site)) as server, sync_playwright() as pw:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = "http://127.0.0.1:" + str(server.server_port) + "/"
+    if os.getenv("MOKSHA_ENGINE"):
+        check_engine(pw, url, os.environ["MOKSHA_ENGINE"])
+        server.shutdown()
+        raise SystemExit(0)
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
     page = browser.new_page(viewport={"width": 1320, "height": 900}, reduced_motion="reduce")
     page.set_default_timeout(12000)
@@ -192,7 +238,113 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=site)) as se
     expect(page.locator(".ds-slide")).to_have_attribute("data-state", "done")
     page.set_viewport_size({"width": 360, "height": 800})
     assert page.evaluate("document.documentElement.scrollWidth") <= 360
+    page.set_viewport_size({"width": 360, "height": 800})
+
+    def visit(view, name="Button", app="banking"):
+        page.goto(url + "?studio=" + name + "&view=" + view + "&app=" + app)
+        page.locator("section>h1").wait_for()
+        assert page.evaluate("document.documentElement.scrollWidth") <= 360, (view, name, app)
+
+    def press(label):
+        sample.get_by_role("button", name=label, exact=True).click()
+
+    visit("components", "Combobox")
+    field = sample.get_by_role("combobox")
+    field.fill("be")
+    expect(sample.get_by_role("option")).to_have_count(2)
+    field.press("ArrowDown")
+    field.press("Enter")
+    expect(field).to_have_value("Berlin")
+
+    visit("components", "DataTable")
+    press("Next page")
+    expect(sample.get_by_role("status")).to_have_text("Page 2 of 2")
+    press("Orders")
+    expect(sample.locator("tbody tr").first).to_contain_text("Orbit")
+    press("Orders")
+    expect(sample.locator("tbody tr").first).to_contain_text("Vale")
+
+    expect(sample.get_by_role("status")).to_have_text("Page 1 of 2")
+    page.get_by_text("Theme and accessibility inspector", exact=True).click()
+    page.get_by_role("button", name="Check accessibility", exact=True).click()
+    expect(page.get_by_text("Last scan · 0 rule violations", exact=False)).to_be_visible()
+    visit("components", "DateRangePicker")
+    sample.locator(".ds-date__button").first.click()
+    page.locator(".ds-calendar__day[tabindex='0']").press("PageDown")
+    page.keyboard.press("Enter")
+    expect(sample.locator(".ds-date__button").last).to_have_attribute("data-empty", "true")
+
+    visit("components", "VirtualizedList")
+    viewport = sample.get_by_role("list")
+    assert viewport.get_by_role("listitem").count() < 15
+    viewport.evaluate("el => el.scrollTop = el.scrollHeight")
+    expect(viewport).to_contain_text("Transfer #460")
+
+    visit("components", "CommandPalette")
+    press("Open CommandPalette")
+    action = page.get_by_role("combobox", name="Search actions")
+    expect(action).to_be_visible()
+    action.fill("transfer")
+    action.press("Enter")
+    expect(sample.get_by_role("status")).to_have_text("Action received")
+    expect(page.get_by_role("dialog")).to_have_count(0)
+
+    visit("templates")
+    press("Send money")
+    sample.get_by_role("combobox").fill("Mina")
+    sample.get_by_role("option").first.click()
+    sample.get_by_label("Amount", exact=True).fill("3000")
+    expect(sample.get_by_role("button", name="Review transfer")).to_be_disabled()
+    sample.get_by_label("Amount", exact=True).fill("15")
+    press("Review transfer")
+    press("Simulate transfer")
+    press("Back to accounts")
+    expect(sample).to_contain_text("2,485")
+
+    visit("templates", app="authentication")
+    press("Continue")
+    sample.locator("input").first.fill("000000")
+    press("Verify code")
+    expect(sample).to_contain_text("does not match")
+    sample.locator("input").first.fill("381942")
+    press("Verify code")
+    press("Sign out")
+
+    visit("templates", app="analytics-dashboard")
+    sample.get_by_role("radio", name="4 weeks").click()
+    sample.locator("input").first.fill("Retail")
+    expect(sample.locator("tbody tr")).to_have_count(1)
+    press("Show breakdown")
+    expect(sample).to_contain_text("Week 4")
+
+    visit("templates", app="store-checkout")
+    sample.get_by_label("Demo delivery address").fill("12 Market Street")
+    sample.get_by_role("radio", name="Express").click()
+    press("Review order")
+    expect(sample).to_contain_text("$33.00")
+    press("Simulate order")
+    press("New order")
+
+    visit("bundles", "DatePicker")
+    page.get_by_role("button", name="React Native", exact=True).click()
+    page.get_by_label("Filter sizes").fill("DateRangePicker")
+    page.locator(".ranking button").click()
+    expect(page.locator("section > .import-cost").get_by_text("@moksha-ui/core/DateRangePicker", exact=True)).to_be_visible()
+
+    page.get_by_text("Included modules", exact=False).click()
+    expect(page.locator("details .import-cost").get_by_text("DateRangePicker/DateRangePicker.native.js", exact=True)).to_be_visible()
+    visit("assistant", "DataTable")
+    page.get_by_label("Integration target").select_option("Next.js App Router")
+    expect(page.locator(".prompt")).to_contain_text("Next.js App Router")
+    expect(page.locator(".prompt")).to_contain_text("@moksha-ui/core/DataTable")
+
+    visit("figma")
+    page.get_by_label("Control height", exact=False).press("End")
+    href = page.get_by_text("Download tokens").get_attribute("href")
+    from urllib.parse import unquote
+    assert json.loads(unquote(href.split(",", 1)[1]))["control"]["height"]["$value"] == "64px"
     assert not errors, errors
+
     assert not issues, issues
     browser.close()
     server.shutdown()

@@ -16,8 +16,12 @@
     "build:site": "npm run site -w docs && node scripts/site-data.mjs",
     "test:ci": "npm test -w @moksha-ui/tokens && npm run test:ci -w @moksha-ui/core",
     "typecheck:demo": "tsc -p apps/native-demo --noEmit && tsc -p apps/docs/showcase --noEmit",
-    "test:catalog": "node scripts/check-catalog.mjs && node scripts/check-native.mjs && node scripts/check-examples.mjs",
-    "test:next": "bash scripts/check-next.sh"
+    "api:update": "node scripts/check-api.mjs --update",
+    "test:api": "node scripts/check-api.mjs",
+    "test:catalog": "node scripts/check-api.mjs && node scripts/check-catalog.mjs && node scripts/check-native.mjs && node scripts/check-examples.mjs && node scripts/check-figma.mjs",
+    "test:next": "bash scripts/check-next.sh",
+    "studio:link": "node scripts/studio-link.mjs",
+    "postbuild": "node scripts/prepare-studio.mjs"
   },
   "engines": {
     "node": ">=22"

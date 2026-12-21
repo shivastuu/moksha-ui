@@ -1,3 +1,4 @@
+import { LiveStudio, preview } from './Studio';
 import { useRef, useState, type ReactNode } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { ScrollView, StyleSheet, Text, View, useColorScheme, type HostInstance } from 'react-native';
@@ -354,6 +355,7 @@ export default function App() {
   const [paying, setPaying] = useState(false);
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold });
 
+  if (preview) return <LiveStudio settings={preview} />;
   if (!fontsLoaded) {
     return null;
   }

@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useMemo } from 'react';
 import type { ThemeProviderProps } from '../theme/theme';
-import { en, type Messages } from './en';
+import { baseMessages as en } from './base';
+import type { Messages } from './en';
 
 export interface Region {
   locale?: string;
